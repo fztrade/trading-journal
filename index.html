@@ -286,30 +286,36 @@
 
     <!-- FIREBASE TAB -->
     <div id="tab-content-firebase">
-      <div class="setup-steps" style="margin-bottom:18px;">
-        <div style="font-size:10px;color:var(--text3);letter-spacing:0.07em;text-transform:uppercase;margin-bottom:12px;">Setup Firebase — 5 minutes, free forever</div>
-        <div class="setup-step"><div class="step-n">1</div><div>Go to <a href="https://console.firebase.google.com" target="_blank">console.firebase.google.com</a> → <strong style="color:var(--text)">Add project</strong> → name it "FzTrade" → disable Analytics → Create</div></div>
-        <div class="setup-step"><div class="step-n">2</div><div>In the left sidebar → <strong style="color:var(--text)">Build → Firestore Database</strong> → Create database → choose <strong style="color:var(--text)">Start in test mode</strong> → pick any region → Done</div></div>
-        <div class="setup-step"><div class="step-n">3</div><div>Click the <strong style="color:var(--text)">⚙️ gear icon</strong> → Project settings → scroll to "Your apps" → click the <strong style="color:var(--text)">&lt;/&gt; Web</strong> icon → register app → copy the <strong style="color:var(--accent)">firebaseConfig</strong> values below</div></div>
-        <div class="setup-step"><div class="step-n">4</div><div>Open on <em>any</em> device/browser — same config = same data, auto-synced in real time ✓</div></div>
+      <div id="fb-not-configured" style="display:none;padding:14px 16px;background:var(--bg3);border-radius:var(--rs);font-size:13px;color:var(--text2);line-height:1.6;">
+        The site owner hasn't set up cloud sync yet. Please use <strong style="color:var(--text)">Local Only</strong> for now.
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
-        <div><div class="setup-lbl">API Key</div><input class="setup-in" type="text" id="fb-apikey" placeholder="AIzaSy..." style="margin-bottom:0;"></div>
-        <div><div class="setup-lbl">Project ID</div><input class="setup-in" type="text" id="fb-projectid" placeholder="fztrade-xxxxx" style="margin-bottom:0;"></div>
-        <div><div class="setup-lbl">Auth Domain</div><input class="setup-in" type="text" id="fb-authdomain" placeholder="fztrade-xxxxx.firebaseapp.com" style="margin-bottom:0;"></div>
-        <div><div class="setup-lbl">Storage Bucket</div><input class="setup-in" type="text" id="fb-bucket" placeholder="fztrade-xxxxx.appspot.com" style="margin-bottom:0;"></div>
-        <div><div class="setup-lbl">Messaging Sender ID</div><input class="setup-in" type="text" id="fb-senderid" placeholder="123456789" style="margin-bottom:0;"></div>
-        <div><div class="setup-lbl">App ID</div><input class="setup-in" type="text" id="fb-appid" placeholder="1:123:web:abc..." style="margin-bottom:0;"></div>
+      <div id="fb-auth-ui">
+        <p class="setup-sub" style="margin-bottom:16px;">Create a free account to sync your journal across devices. Your entries are private — only you can see them.</p>
+
+        <!-- LOGIN / SIGNUP SWITCHER -->
+        <div style="display:flex;gap:0;margin-bottom:16px;border:1px solid var(--border2);border-radius:var(--rs);overflow:hidden;">
+          <button id="auth-tab-login" onclick="showAuthTab('login')" style="flex:1;padding:9px;background:var(--accent);color:#fff;border:none;cursor:pointer;font-size:12px;font-weight:600;">Log In</button>
+          <button id="auth-tab-signup" onclick="showAuthTab('signup')" style="flex:1;padding:9px;background:var(--bg3);color:var(--text2);border:none;cursor:pointer;font-size:12px;">Sign Up</button>
+        </div>
+
+        <div class="setup-lbl">Email</div>
+        <input class="setup-in" type="email" id="auth-email" placeholder="you@example.com" autocomplete="email">
+        <div class="setup-lbl">Password</div>
+        <input class="setup-in" type="password" id="auth-password" placeholder="••••••••" autocomplete="current-password">
+
+        <div id="fb-error" style="display:none;color:var(--red);font-size:12px;margin-bottom:10px;padding:8px 12px;background:var(--red2);border-radius:6px;"></div>
+
+        <button class="btn-pri" onclick="doLogIn()" id="auth-btn-login">Log In →</button>
+        <button class="btn-pri" onclick="doSignUp()" id="auth-btn-signup" style="display:none;">Create Account →</button>
+        <div style="text-align:center;margin-top:10px;">
+          <a href="#" onclick="doForgotPassword();return false;" style="font-size:12px;color:var(--text2);text-decoration:underline;">Forgot password?</a>
+        </div>
       </div>
-      <div style="margin-bottom:16px;"><div class="setup-lbl">Your Unique Journal ID <span style="color:var(--text3);font-size:10px;">(any name, e.g. "myjournal" — same ID on all devices to share data)</span></div>
-        <input class="setup-in" type="text" id="fb-userid" placeholder="e.g. fztrade-myjournal" style="margin-bottom:0;text-transform:lowercase;"></div>
-      <div id="fb-error" style="display:none;color:var(--red);font-size:12px;margin-bottom:10px;padding:8px 12px;background:var(--red2);border-radius:6px;"></div>
-      <button class="btn-pri" onclick="doFirebaseSetup()" id="fb-connect-btn">🔥 Connect to Firebase →</button>
     </div>
 
     <!-- LOCAL TAB -->
     <div id="tab-content-local" style="display:none;">
-      <p style="color:var(--text2);font-size:13px;line-height:1.6;margin-bottom:16px;">Data is saved only in <em>this browser</em>. Switching browser or device = no data. Use Firebase for cross-platform sync.</p>
+      <p style="color:var(--text2);font-size:13px;line-height:1.6;margin-bottom:16px;">Data is saved only in <em>this browser</em>. Switching browser or device = no data. Use an account above for cross-device sync.</p>
       <button class="btn-pri" onclick="doLocal()" style="background:var(--bg3);border:1px solid var(--border2);">Continue with Local Storage</button>
     </div>
   </div>
@@ -691,21 +697,14 @@
       <div class="ph"><div><div class="ptitle">Settings</div><div class="psub">Firebase sync &amp; data</div></div></div>
       <div class="tc" style="padding:28px;max-width:580px;">
         <div class="ss">
-          <div class="ss-title">🔥 Firebase Real-time Sync</div>
+          <div class="ss-title">🔥 Account &amp; Sync</div>
           <div id="sync-mode-txt" style="font-size:12px;color:var(--text2);margin-bottom:14px;line-height:1.5;">Status: checking...</div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
-            <div class="fgp"><label>API Key</label><input type="text" id="cfg-fbkey" placeholder="AIzaSy..."></div>
-            <div class="fgp"><label>Project ID</label><input type="text" id="cfg-fbproject" placeholder="fztrade-xxxxx"></div>
-            <div class="fgp"><label>Auth Domain</label><input type="text" id="cfg-fbauth" placeholder="fztrade-xxxxx.firebaseapp.com"></div>
-            <div class="fgp"><label>App ID</label><input type="text" id="cfg-fbappid" placeholder="1:123:web:abc..."></div>
-          </div>
-          <div class="fgp" style="margin-bottom:14px;"><label>Journal ID (same on all your devices)</label><input type="text" id="cfg-fbuser" placeholder="e.g. fztrade-myjournal"></div>
           <div style="display:flex;gap:9px;flex-wrap:wrap;">
-            <button class="btn ba" onclick="saveFirebaseSettings()">💾 Save &amp; Reconnect</button>
+            <button class="btn ba" onclick="changePassword()">📧 Send Password Reset Email</button>
             <button class="btn bg" onclick="forcePull()">🔄 Force Sync Now</button>
           </div>
           <div style="margin-top:12px;padding:11px 14px;background:rgba(0,208,132,0.06);border-radius:8px;border:1px solid rgba(0,208,132,0.15);">
-            <div style="font-size:11px;color:var(--text2);line-height:1.6;">✅ <strong style="color:var(--text)">Auto-sync is active</strong> — any change you make is pushed to Firebase instantly. Open on any device with the same config and data appears automatically. No manual sync needed.</div>
+            <div style="font-size:11px;color:var(--text2);line-height:1.6;">✅ <strong style="color:var(--text)">Auto-sync is active</strong> — any change you make is pushed to the cloud instantly and appears on any device where you're logged into your account. Your journal is private to you, enforced by Firestore security rules tied to your account.</div>
           </div>
         </div>
         <div class="div"></div>
@@ -722,7 +721,7 @@
         <div class="div"></div>
         <div class="ss">
           <div class="ss-title">Account</div>
-          <div class="ss-sub">Disconnect from Firebase or Local Storage mode. Your saved trades stay on this device — they are not deleted.</div>
+          <div class="ss-sub">Signed in as: <strong id="acct-email" style="color:var(--text)">—</strong><br>Logging out won't delete your data — it stays in the cloud (or on this device for Local mode).</div>
           <button class="btn bd" onclick="logOut()">🚪 Log Out</button>
         </div>
       </div>
@@ -890,7 +889,49 @@
 // ══════════════════════════════════════════════════════════════
 let trades=[], news=[], notes=[], reports=[], editId=null, noteEditId=null, reportEditId=null, charts={}, pendingImg=null;
 let calY=new Date().getFullYear(), calM=new Date().getMonth();
-let db=null, journalId='', fbListeners=[];
+let db=null, journalId='', fbListeners=[], currentUser=null;
+
+// ══════════════════════════════════════════════════════════════
+// FIREBASE CONFIG — PUBLISHER SETUP (do this once, before publishing)
+//
+// 1. console.firebase.google.com → Add project → Create.
+// 2. Build → Authentication → Get started → enable the
+//    "Email/Password" sign-in provider.
+// 3. Build → Firestore Database → Create database → Production mode
+//    (NOT test mode — production mode is required for the security
+//    rules below to actually apply).
+// 4. Firestore → Rules tab → paste this, then Publish:
+//
+//      rules_version = '2';
+//      service cloud.firestore {
+//        match /databases/{database}/documents {
+//          match /journals/{journalId}/{document=**} {
+//            allow read, write: if request.auth != null
+//                                && request.auth.uid == journalId;
+//          }
+//        }
+//      }
+//
+//    This is what actually makes each person's journal private —
+//    it ensures Firestore itself refuses any request that isn't
+//    from the authenticated owner of that journal, no matter what
+//    the client-side code does or doesn't check.
+// 5. Project settings (⚙️) → Your apps → Web (</>)→ register app →
+//    copy the values below.
+//
+// Every visitor to your published app shares this one project, but
+// each gets their own private account (step 2) and their own
+// private data (step 4). Leave apiKey empty to disable Firebase and
+// offer Local Storage only.
+// ══════════════════════════════════════════════════════════════
+const FIREBASE_CONFIG = {
+  apiKey: "",
+  authDomain: "",
+  projectId: "",
+  storageBucket: "",
+  messagingSenderId: "",
+  appId: ""
+};
 
 // ══════════════════════════════════════════════════════════════
 // INSTRUMENTS
@@ -922,10 +963,27 @@ function hideDrop(){const d=document.getElementById('sym-drop');if(d)d.style.dis
 // ══════════════════════════════════════════════════════════════
 function ls(k,v){try{localStorage.setItem(k,v);}catch(e){}}
 function lg(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+// Namespaces the local cache per signed-in user (Firebase mode) so one
+// person's cached data never flashes/leaks to the next person on a shared
+// computer. Local-only mode keeps the plain (unnamespaced) keys.
+function dataKey(name){
+  return (lg('tl_mode')==='firebase' && journalId) ? ('tl_'+name+'_'+journalId) : ('tl_'+name);
+}
 
 // ══════════════════════════════════════════════════════════════
 // SETUP TAB UI
 // ══════════════════════════════════════════════════════════════
+function showAuthTab(t){
+  document.getElementById('auth-tab-login').style.background=t==='login'?'var(--accent)':'var(--bg3)';
+  document.getElementById('auth-tab-login').style.color=t==='login'?'#fff':'var(--text2)';
+  document.getElementById('auth-tab-signup').style.background=t==='signup'?'var(--accent)':'var(--bg3)';
+  document.getElementById('auth-tab-signup').style.color=t==='signup'?'#fff':'var(--text2)';
+  document.getElementById('auth-btn-login').style.display=t==='login'?'block':'none';
+  document.getElementById('auth-btn-signup').style.display=t==='signup'?'block':'none';
+  document.getElementById('auth-password').setAttribute('autocomplete',t==='login'?'current-password':'new-password');
+  document.getElementById('fb-error').style.display='none';
+}
+
 function showTab(t){
   document.getElementById('tab-content-firebase').style.display=t==='firebase'?'block':'none';
   document.getElementById('tab-content-local').style.display=t==='local'?'block':'none';
@@ -938,20 +996,11 @@ function showTab(t){
 // ══════════════════════════════════════════════════════════════
 // FIREBASE INIT
 // ══════════════════════════════════════════════════════════════
-function initFirebase(cfg, jid){
+function initFirebase(){
+  if(!FIREBASE_CONFIG.apiKey||!FIREBASE_CONFIG.projectId) return false;
   try {
-    // If already initialized, get existing app or reinit
-    if(firebase.apps.length) {
-      // Check if same project — if different, delete and reinit
-      const existing = firebase.app();
-      if(existing.options.projectId !== cfg.projectId){
-        existing.delete().then(()=>{ firebase.initializeApp(cfg); });
-      }
-    } else {
-      firebase.initializeApp(cfg);
-    }
+    if(!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
     db = firebase.firestore();
-    journalId = jid || 'default';
     // Enable offline persistence for auto-sync even when offline
     db.enablePersistence({synchronizeTabs:true}).catch(err=>{
       if(err.code==='failed-precondition') console.warn('Multi-tab persistence not enabled');
@@ -964,62 +1013,79 @@ function initFirebase(cfg, jid){
   }
 }
 
-function getFbConfig(){
-  return {
-    apiKey: lg('fb_apikey')||'',
-    authDomain: lg('fb_authdomain')||'',
-    projectId: lg('fb_projectid')||'',
-    storageBucket: lg('fb_bucket')||'',
-    messagingSenderId: lg('fb_senderid')||'',
-    appId: lg('fb_appid')||''
+function authErrorMsg(e){
+  const m={
+    'auth/email-already-in-use':'An account with that email already exists — try logging in instead.',
+    'auth/invalid-email':'That email address doesn\'t look right.',
+    'auth/weak-password':'Password should be at least 6 characters.',
+    'auth/wrong-password':'Incorrect password.',
+    'auth/user-not-found':'No account found with that email — try signing up instead.',
+    'auth/invalid-credential':'Incorrect email or password.',
+    'auth/too-many-requests':'Too many attempts — please wait a bit and try again.'
   };
+  return m[e.code]||e.message;
 }
 
 // ══════════════════════════════════════════════════════════════
-// SETUP ACTIONS
+// SETUP ACTIONS — real per-user auth
 // ══════════════════════════════════════════════════════════════
-async function doFirebaseSetup(){
-  const btn=document.getElementById('fb-connect-btn');
+async function doSignUp(){
+  const btn=document.getElementById('auth-btn-signup');
   const errEl=document.getElementById('fb-error');
-  const cfg={
-    apiKey:document.getElementById('fb-apikey').value.trim(),
-    authDomain:document.getElementById('fb-authdomain').value.trim(),
-    projectId:document.getElementById('fb-projectid').value.trim(),
-    storageBucket:document.getElementById('fb-bucket').value.trim(),
-    messagingSenderId:document.getElementById('fb-senderid').value.trim(),
-    appId:document.getElementById('fb-appid').value.trim()
-  };
-  const jid=document.getElementById('fb-userid').value.trim().toLowerCase().replace(/[^a-z0-9-_]/g,'');
-
+  const email=document.getElementById('auth-email').value.trim();
+  const pw=document.getElementById('auth-password').value;
   errEl.style.display='none';
-  if(!cfg.apiKey||!cfg.projectId){errEl.textContent='API Key and Project ID are required.';errEl.style.display='block';return;}
-  if(!jid){errEl.textContent='Enter a Journal ID (any name like "myjournal").';errEl.style.display='block';return;}
+  if(!email||!pw){errEl.textContent='Enter an email and password.';errEl.style.display='block';return;}
 
-  btn.textContent='Connecting...'; btn.disabled=true;
-
-  // Save to localStorage
-  ls('fb_apikey',cfg.apiKey); ls('fb_authdomain',cfg.authDomain);
-  ls('fb_projectid',cfg.projectId); ls('fb_bucket',cfg.storageBucket);
-  ls('fb_senderid',cfg.messagingSenderId); ls('fb_appid',cfg.appId);
-  ls('fb_userid',jid); ls('tl_mode','firebase');
-
-  const ok=initFirebase(cfg,jid);
-  if(!ok){errEl.textContent='Firebase init failed — check your config values.';errEl.style.display='block';btn.textContent='🔥 Connect to Firebase →';btn.disabled=false;return;}
-
-  // Test connection by trying to write a test doc
+  btn.textContent='Creating account...'; btn.disabled=true;
   try{
-    await db.collection('journals').doc(jid).set({_connected:true,_ts:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
-    btn.textContent='✓ Connected!';
-    setTimeout(()=>goApp(),800);
+    ls('tl_mode','firebase');
+    const cred=await firebase.auth().createUserWithEmailAndPassword(email,pw);
+    journalId=cred.user.uid;
+    goApp();
   }catch(e){
-    errEl.textContent='Connection failed: '+e.message+'. Check Firestore rules (should be test mode) and project ID.';
-    errEl.style.display='block';
-    btn.textContent='🔥 Connect to Firebase →'; btn.disabled=false;
+    errEl.textContent=authErrorMsg(e); errEl.style.display='block';
+  }finally{
+    btn.textContent='Create Account →'; btn.disabled=false;
+  }
+}
+
+async function doLogIn(){
+  const btn=document.getElementById('auth-btn-login');
+  const errEl=document.getElementById('fb-error');
+  const email=document.getElementById('auth-email').value.trim();
+  const pw=document.getElementById('auth-password').value;
+  errEl.style.display='none';
+  if(!email||!pw){errEl.textContent='Enter your email and password.';errEl.style.display='block';return;}
+
+  btn.textContent='Logging in...'; btn.disabled=true;
+  try{
+    ls('tl_mode','firebase');
+    const cred=await firebase.auth().signInWithEmailAndPassword(email,pw);
+    journalId=cred.user.uid;
+    goApp();
+  }catch(e){
+    errEl.textContent=authErrorMsg(e); errEl.style.display='block';
+  }finally{
+    btn.textContent='Log In →'; btn.disabled=false;
+  }
+}
+
+async function doForgotPassword(){
+  const errEl=document.getElementById('fb-error');
+  const email=document.getElementById('auth-email').value.trim();
+  errEl.style.display='none';
+  if(!email){errEl.textContent='Enter your email above first, then click "Forgot password?" again.';errEl.style.display='block';return;}
+  try{
+    await firebase.auth().sendPasswordResetEmail(email);
+    toast('Password reset email sent ✓','success');
+  }catch(e){
+    errEl.textContent=authErrorMsg(e); errEl.style.display='block';
   }
 }
 
 function doLocal(){
-  ls('tl_mode','local'); ls('fb_apikey',''); ls('fb_projectid','');
+  ls('tl_mode','local');
   goApp();
 }
 
@@ -1034,17 +1100,12 @@ function goApp(){
 // ══════════════════════════════════════════════════════════════
 async function init(){
   const mode=lg('tl_mode')||'local';
-  if(mode==='firebase'){
-    const cfg=getFbConfig();
-    journalId=lg('fb_userid')||'default';
-    if(cfg.projectId) initFirebase(cfg,journalId);
-  }
 
   // Load local data instantly (offline-first)
-  try{trades=JSON.parse(lg('tl_trades')||'[]');}catch(e){trades=[];}
-  try{news=JSON.parse(lg('tl_news')||'[]');}catch(e){news=[];}
-  try{notes=JSON.parse(lg('tl_notes')||'[]');}catch(e){notes=[];}
-  try{reports=JSON.parse(lg('tl_reports')||'[]');}catch(e){reports=[];}
+  try{trades=JSON.parse(lg(dataKey('trades'))||'[]');}catch(e){trades=[];}
+  try{news=JSON.parse(lg(dataKey('news'))||'[]');}catch(e){news=[];}
+  try{notes=JSON.parse(lg(dataKey('notes'))||'[]');}catch(e){notes=[];}
+  try{reports=JSON.parse(lg(dataKey('reports'))||'[]');}catch(e){reports=[];}
 
   renderAll();
   updSync();
@@ -1053,13 +1114,9 @@ async function init(){
   // Date defaults
   ['f-date','nb-date','rpt-date'].forEach(id=>{const e=document.getElementById(id);if(e) e.value=new Date().toISOString().split('T')[0];});
 
-  // Populate settings fields
-  const cfgNow=getFbConfig();
-  ['fbkey','fbproject','fbauth','fbappid'].forEach(k=>{
-    const el=document.getElementById('cfg-'+k);
-    if(el) el.value=cfgNow[{fbkey:'apiKey',fbproject:'projectId',fbauth:'authDomain',fbappid:'appId'}[k]]||'';
-  });
-  const cu=document.getElementById('cfg-fbuser'); if(cu) cu.value=journalId||'';
+  // Populate settings account info
+  const acctEl=document.getElementById('acct-email');
+  if(acctEl) acctEl.textContent = (mode==='firebase' && currentUser) ? currentUser.email : '(Local Storage — no account)';
 
   // Start real-time listeners (Firebase) or local
   if(db && journalId && mode==='firebase'){
@@ -1086,10 +1143,10 @@ function startFirestoreListeners(){
 
   // Listen to all 4 collections in real-time
   const collections=[
-    {name:'trades', arr:()=>trades, setter:v=>{trades=v;ls('tl_trades',JSON.stringify(v));}},
-    {name:'news',   arr:()=>news,   setter:v=>{news=v;  ls('tl_news',  JSON.stringify(v));}},
-    {name:'notes',  arr:()=>notes,  setter:v=>{notes=v; ls('tl_notes', JSON.stringify(v));}},
-    {name:'reports',arr:()=>reports,setter:v=>{reports=v;ls('tl_reports',JSON.stringify(v));}},
+    {name:'trades', arr:()=>trades, setter:v=>{trades=v;ls(dataKey('trades'),JSON.stringify(v));}},
+    {name:'news',   arr:()=>news,   setter:v=>{news=v;  ls(dataKey('news'),  JSON.stringify(v));}},
+    {name:'notes',  arr:()=>notes,  setter:v=>{notes=v; ls(dataKey('notes'), JSON.stringify(v));}},
+    {name:'reports',arr:()=>reports,setter:v=>{reports=v;ls(dataKey('reports'),JSON.stringify(v));}},
   ];
 
   let firstLoad=true;
@@ -1121,7 +1178,7 @@ function startFirestoreListeners(){
 // ══════════════════════════════════════════════════════════════
 async function saveCollection(name, arr){
   // Always save locally
-  ls('tl_'+name, JSON.stringify(arr));
+  ls(dataKey(name), JSON.stringify(arr));
   if(!db||!journalId) return;
 
   const mode=lg('tl_mode');
@@ -1183,56 +1240,36 @@ function setSyncState(state){
 
 function updSync(){
   const mode=lg('tl_mode')||'local';
-  setSyncState(mode==='firebase'&&lg('fb_projectid')?'ok':'local');
+  setSyncState(mode==='firebase'&&currentUser?'ok':'local');
 }
 
 function updSyncTxt(){
   const e=document.getElementById('sync-mode-txt');
   if(!e) return;
   const mode=lg('tl_mode')||'local';
-  const proj=lg('fb_projectid')||'';
-  const jid=lg('fb_userid')||'';
-  if(mode==='firebase'&&proj){
-    e.innerHTML=`<span style="color:var(--green);">🔥 Firebase auto-sync active</span><br>Project: <strong style="color:var(--text)">${proj}</strong> &nbsp;|&nbsp; Journal ID: <strong style="color:var(--text)">${jid}</strong>`;
+  if(mode==='firebase'&&currentUser){
+    e.innerHTML=`<span style="color:var(--green);">🔥 Firebase auto-sync active</span><br>Signed in as: <strong style="color:var(--text)">${currentUser.email}</strong>`;
   } else {
-    e.innerHTML='<span style="color:var(--text3);">Local only — Firebase not connected</span>';
+    e.innerHTML='<span style="color:var(--text3);">Local only — not signed in</span>';
   }
 }
 
-async function saveFirebaseSettings(){
-  const cfg={
-    apiKey:document.getElementById('cfg-fbkey')?.value.trim()||'',
-    authDomain:document.getElementById('cfg-fbauth')?.value.trim()||'',
-    projectId:document.getElementById('cfg-fbproject')?.value.trim()||'',
-    appId:document.getElementById('cfg-fbappid')?.value.trim()||''
-  };
-  const jid=(document.getElementById('cfg-fbuser')?.value.trim()||'').toLowerCase().replace(/[^a-z0-9-_]/g,'');
-
-  if(!cfg.apiKey||!cfg.projectId){toast('API Key and Project ID required','error');return;}
-  if(!jid){toast('Enter a Journal ID','error');return;}
-
-  ls('fb_apikey',cfg.apiKey); ls('fb_authdomain',cfg.authDomain);
-  ls('fb_projectid',cfg.projectId); ls('fb_appid',cfg.appId);
-  ls('fb_userid',jid); ls('tl_mode','firebase');
-
-  const ok=initFirebase({...getFbConfig(),...cfg},jid);
-  if(ok){
-    journalId=jid;
-    startFirestoreListeners();
-    updSyncTxt(); updSync();
-    toast('Firebase reconnected ✓','success');
-  } else {
-    toast('Firebase init failed — check config','error');
-  }
+async function changePassword(){
+  if(!currentUser){toast('Not signed in','error');return;}
+  try{
+    await firebase.auth().sendPasswordResetEmail(currentUser.email);
+    toast('Password reset email sent ✓','success');
+  }catch(e){toast('Failed: '+e.message,'error');}
 }
 
 async function testConn(){
-  if(!db){toast('Firebase not connected','error');return;}
+  if(!db||!journalId){toast('Firebase not connected','error');return;}
   try{
     await db.collection('journals').doc(journalId).set({_ping:true},{merge:true});
     toast('Firebase connection OK ✓','success');
   }catch(e){toast('Connection failed: '+e.message,'error');}
 }
+
 
 // ══════════════════════════════════════════════════════════════
 // TRADE CRUD
@@ -1742,9 +1779,14 @@ function importData(e){
   };r.readAsText(f);
 }
 function logOut(){
-  if(!confirm('Log out? Your saved trades, notes, and reports will stay on this device/browser (not deleted) — you\'ll just need to reconnect or choose Local Storage again next time.'))return;
-  ['tl_mode','fb_apikey','fb_authdomain','fb_projectid','fb_bucket','fb_senderid','fb_appid','fb_userid'].forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});
-  location.reload();
+  if(!confirm('Log out? Your saved trades, notes, and reports stay safely in the cloud/on this device — you\'ll just need to log back in (or choose Local Storage) next time.'))return;
+  const mode=lg('tl_mode');
+  ls('tl_mode','');
+  if(mode==='firebase' && typeof firebase!=='undefined' && firebase.apps && firebase.apps.length){
+    firebase.auth().signOut().finally(()=>location.reload());
+  } else {
+    location.reload();
+  }
 }
 
 async function clearAll(){
@@ -1766,12 +1808,35 @@ function toast(msg,type='success'){
 // ══════════════════════════════════════════════════════════════
 window.onload=()=>{
   const mode=lg('tl_mode');
-  if(mode==='firebase'||mode==='local'){
+
+  // Local-only mode never touches Firebase — go straight into the app.
+  if(mode==='local'){
     document.getElementById('setup-screen').style.display='none';
     document.getElementById('app').style.display='block';
     init();
+    return;
   }
-  // else: show setup screen (default)
+
+  const fbReady=initFirebase();
+  if(!fbReady){
+    // Site owner hasn't filled in FIREBASE_CONFIG yet — disable that tab.
+    document.getElementById('fb-auth-ui').style.display='none';
+    document.getElementById('fb-not-configured').style.display='block';
+    showTab('local');
+    return;
+  }
+
+  firebase.auth().onAuthStateChanged(user=>{
+    if(user){
+      currentUser=user;
+      journalId=user.uid;
+      ls('tl_mode','firebase');
+      document.getElementById('setup-screen').style.display='none';
+      document.getElementById('app').style.display='block';
+      init();
+    }
+    // else: stay on the setup screen (visible by default) for login/signup
+  });
 };
 </script>
 </body>
