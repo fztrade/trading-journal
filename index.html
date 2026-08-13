@@ -23,7 +23,7 @@
     --r:12px;--rs:8px;--mono:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--sans:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
   }
   *{box-sizing:border-box;margin:0;padding:0;}
-  body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:12px;min-height:100vh;}
+  body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:12px;min-height:100vh;overflow-x:hidden;}
 
   /* SETUP */
   #setup-screen{position:fixed;inset:0;background:var(--bg);z-index:100;overflow-y:auto;padding:40px 0;}
@@ -255,10 +255,10 @@
   /* PERF BY PAIR */
   .pair-row{margin-bottom:10px;}
   .pair-row:last-child{margin-bottom:0;}
-  .pair-top{display:flex;align-items:center;gap:12px;margin-bottom:6px;}
-  .pair-badge{display:inline-block;padding:3px 10px;border-radius:5px;font-size:12px;font-weight:700;letter-spacing:0.04em;}
-  .pair-stats{font-size:12px;color:var(--text2);flex:1;}
-  .pair-pnl{font-size:14px;font-weight:700;margin-left:auto;}
+  .pair-top{display:flex;align-items:center;gap:12px;margin-bottom:6px;flex-wrap:wrap;}
+  .pair-badge{display:inline-block;padding:3px 10px;border-radius:5px;font-size:11px;font-weight:700;letter-spacing:0.04em;}
+  .pair-stats{font-size:11px;color:var(--text2);flex:1;min-width:0;}
+  .pair-pnl{font-size:11px;font-weight:700;margin-left:auto;}
   .pair-bar-bg{height:4px;border-radius:2px;background:var(--bg4);overflow:hidden;}
   .pair-bar-fill{height:100%;border-radius:2px;transition:width 0.8s;}
   /* REPORT */
@@ -580,12 +580,12 @@
       <div class="clock-row">
         <div>
           <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:4px;">UTC Time</div>
-          <div class="tm" style="font-size:18px;" id="clk-utc">--:--:--</div>
+          <div class="tm" id="clk-utc">--:--:--</div>
         </div>
         <div style="width:1px;height:36px;background:var(--border)"></div>
         <div>
           <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:4px;">Local Time</div>
-          <div class="tm" style="font-size:20px;" id="clk-loc">--:--:--</div>
+          <div class="tm" id="clk-loc">--:--:--</div>
         </div>
         <div style="margin-left:auto;font-size:12px;color:var(--green);font-weight:500;" id="clk-overlap"></div>
       </div>
@@ -1562,7 +1562,7 @@ function renderAnalysis(){
   if(headingEl) headingEl.textContent='DAILY P&L — LAST '+reportDays+' DAYS';
   if(charts.day) charts.day.destroy();
   const dayCtx=document.getElementById('ch-day');
-  if(dayCtx){charts.day=new Chart(dayCtx,{type:'bar',data:{labels:dk.map(d=>{const dt=new Date(d+'T00:00:00');return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][dt.getDay()]+' '+d.slice(5);}),datasets:[{data:dv,backgroundColor:dv.map(v=>v>=0?'rgba(0,208,132,0.7)':'rgba(255,77,109,0.7)'),borderWidth:0,borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>'$'+ctx.parsed.y.toFixed(2)}}},scales:{x:{ticks:{color:'#555c6e',font:{size:9},maxRotation:45},grid:{display:false}},y:{suggestedMin:-1000,suggestedMax:1000,ticks:{color:'#555c6e',font:{size:9},stepSize:100,callback:v=>'$'+v},grid:{color:'rgba(255,255,255,0.04)'}}}}});}
+  if(dayCtx){charts.day=new Chart(dayCtx,{type:'bar',data:{labels:dk.map(d=>{const dt=new Date(d+'T00:00:00');return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][dt.getDay()]+' '+d.slice(5);}),datasets:[{data:dv,backgroundColor:dv.map(v=>v>=0?'rgba(0,208,132,0.7)':'rgba(255,77,109,0.7)'),borderWidth:0,borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>'$'+ctx.parsed.y.toFixed(2)}}},scales:{x:{ticks:{color:'#555c6e',font:{size:9},maxRotation:45},grid:{display:false}},y:{suggestedMin:-1,000,suggestedMax:1,000,ticks:{color:'#555c6e',font:{size:11},stepSize:100,callback:v=>'$'+v},grid:{color:'rgba(255,255,255,0.04)'}}}}});}
   const days30=Object.values(dm2),tot30=days30.reduce((a,b)=>a+b,0),profitDays=days30.filter(v=>v>0).length,lossDays=days30.filter(v=>v<0).length;
   const sumEl=document.getElementById('daily-pnl-summary');
   if(sumEl) sumEl.innerHTML=`<span style="color:var(--text3);margin-right:16px;">${reportDays}-day total:</span><span style="color:${tot30>=0?'var(--green)':'var(--red)'};font-weight:700;margin-right:16px;">${fmt(tot30,true)}</span><span style="color:var(--text3);margin-right:8px;">${Object.keys(dm2).length} active days</span><span style="color:var(--text3)"> | </span><span style="color:var(--green);margin:0 6px;">${profitDays} profit</span><span style="color:var(--text3)"> / </span><span style="color:var(--red);margin-left:6px;">${lossDays} loss</span>`;
@@ -1599,7 +1599,7 @@ function renderAnalysis(){
     const maxAbsSessPnl=Math.max(...SESSIONS.map(s=>Math.abs(sessMap[s].pnl)),1);
     sessEl.innerHTML=SESSIONS.map(s=>{
       const d=sessMap[s];
-      if(!d.count) return `<div class="pair-row"><div class="pair-top"><span class="pair-badge" style="background:rgba(139,145,160,0.15);color:var(--text3);">${s}</span><span style="font-size:12px;color:var(--text3);margin-left:auto;">No trades</span></div></div>`;
+      if(!d.count) return `<div class="pair-row"><div class="pair-top"><span class="pair-badge" style="background:rgba(139,145,160,0.15);color:var(--text3);">${s}</span><span style="font-size:11px;color:var(--text3);margin-left:auto;">No trades</span></div></div>`;
       const wr3=Math.round(d.wins/d.count*100),col=sessColors[s],barPct=Math.round(Math.abs(d.pnl)/maxAbsSessPnl*100);
       return`<div class="pair-row"><div class="pair-top"><span class="pair-badge" style="background:${col}22;color:${col};border:1px solid ${col}44;">${s}</span><span class="pair-stats">${d.count} trade${d.count!==1?'s':''} · ${wr3}% WR</span><span class="pair-pnl" style="color:${d.pnl>=0?'var(--green)':'var(--red)'};">${fmt(d.pnl,true)}</span></div><div class="pair-bar-bg"><div class="pair-bar-fill" style="width:${barPct}%;background:${col};"></div></div></div>`;
     }).join('');
@@ -1612,11 +1612,11 @@ function renderAnalysis(){
     const pairs=Object.entries(pairMap).sort((a,b)=>Math.abs(b[1].pnl)-Math.abs(a[1].pnl));
     const pairColors=['#f5a623','#7c6bff','#3b9eff','#00d084','#ff4d6d','#8b91a0'];
     const maxAbsPnl=Math.max(...pairs.map(([,v])=>Math.abs(v.pnl)),1);
-    const TRACKED=['XAUUSD','BTCUSD','USDJPY','EURUSD'];
+    const TRACKED=['US NAS100','US SPX500','USDJPY','XAUUSD'];
     const allPairs=[...new Set([...TRACKED,...pairs.map(([k])=>k)])];
     pairEl.innerHTML=allPairs.map((sym,i)=>{
       const d=pairMap[sym];
-      if(!d) return `<div class="pair-row"><div class="pair-top"><span class="pair-badge" style="background:rgba(139,145,160,0.15);color:var(--text3);">${sym}</span><span style="font-size:12px;color:var(--text3);margin-left:auto;">No trades</span></div></div>`;
+      if(!d) return `<div class="pair-row"><div class="pair-top"><span class="pair-badge" style="background:rgba(139,145,160,0.15);color:var(--text3);">${sym}</span><span style="font-size:11px;color:var(--text3);margin-left:auto;">No trades</span></div></div>`;
       const wr2=d.count?Math.round(d.wins/d.count*100):0,col=pairColors[i%pairColors.length],barPct=Math.round(Math.abs(d.pnl)/maxAbsPnl*100);
       return`<div class="pair-row"><div class="pair-top"><span class="pair-badge" style="background:${col}22;color:${col};border:1px solid ${col}44;">${sym}</span><span class="pair-stats">${d.count} trade${d.count!==1?'s':''} · ${wr2}% WR</span><span class="pair-pnl" style="color:${d.pnl>=0?'var(--green)':'var(--red)'};">${fmt(d.pnl,true)}</span></div><div class="pair-bar-bg"><div class="pair-bar-fill" style="width:${barPct}%;background:${col};"></div></div></div>`;
     }).join('');
