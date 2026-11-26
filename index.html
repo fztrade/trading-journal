@@ -3,8 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://*.firebaseio.com https://*.googleapis.com https://www.gstatic.com; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://www.gstatic.com; connect-src 'self' https://*.firebaseio.com https://*.googleapis.com wss://*.firebaseio.com; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://*.firebaseio.com https://*.googleapis.com https://www.gstatic.com https://fonts.gstatic.com; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://www.gstatic.com; connect-src 'self' https://*.firebaseio.com https://*.googleapis.com wss://*.firebaseio.com; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com;">
 <title>FzTrade — Trading Journal</title>
+<!-- Inter — one universal font, same on Apple, Android and Windows (SIL Open Font License). System sans stays as the offline fallback. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,900&display=swap" rel="stylesheet">
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <!-- Firebase SDK v9 compat (works as global window.firebase) -->
@@ -20,10 +24,10 @@
     --text:#eef0f6;--text2:#9aa1b2;--text3:#6b7280;
     --green:#00d084;--green2:rgba(0,208,132,0.12);
     --red:#ff4d6d;--red2:rgba(255,77,109,0.12);
-    --accent:#8b7cff;--accent2:rgba(139,124,255,0.14);
-    --gold:#f5a623;--blue:#3b9eff;--blue2:rgba(59,158,255,0.12);
+    --accent:#8b7cff;--accent-btn:#6d5df0;--accent2:rgba(139,124,255,0.14);
+    --gold:#f5a623;--gold-btn:#f5a623;--blue:#3b9eff;--blue2:rgba(59,158,255,0.12);
     --shadow:0 1px 2px rgba(0,0,0,0.35),0 8px 24px rgba(0,0,0,0.25);
-    --r:14px;--rs:10px;--mono:ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace;--sans:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    --r:14px;--rs:10px;--sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
     color-scheme:dark;
   }
   /* LIGHT THEME — same variables, light values. Dark (above) is the default. */
@@ -33,15 +37,15 @@
     --line:rgba(15,23,42,0.07);--hover:rgba(15,23,42,0.04);
     --cal-empty:#e8ecf1;--topbar:rgba(255,255,255,0.94);--nav-active:#4c3fd6;
     --text:#151a23;--text2:#5a6373;--text3:#8a93a3;
-    --green:#00875a;--green2:rgba(0,135,90,0.12);
-    --red:#dd2049;--red2:rgba(221,32,73,0.10);
-    --accent:#6d5df0;--accent2:rgba(109,93,240,0.13);
-    --gold:#b87908;--blue:#2563eb;--blue2:rgba(37,99,235,0.12);
+    --green:#00704a;--green2:rgba(0,135,90,0.12);
+    --red:#cf1f45;--red2:rgba(221,32,73,0.10);
+    --accent:#5f4fe8;--accent-btn:#6d5df0;--accent2:rgba(109,93,240,0.13);
+    --gold:#8a5f04;--gold-btn:#b87908;--blue:#2563eb;--blue2:rgba(37,99,235,0.12);
     --shadow:0 1px 2px rgba(15,23,42,0.08),0 8px 24px rgba(15,23,42,0.08);
     color-scheme:light;
   }
   *{box-sizing:border-box;margin:0;padding:0;}
-  body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:13px;line-height:1.5;min-height:100vh;overflow-x:hidden;}
+  body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:12px;line-height:1.5;min-height:100vh;overflow-x:hidden;}
 
   /* SETUP */
   #setup-screen{position:fixed;inset:0;background:var(--bg);z-index:100;overflow-y:auto;padding:40px 0;}
@@ -49,16 +53,16 @@
   .setup-box{background:var(--bg2);border:1px solid var(--border2);border-radius:20px;padding:44px;max-width:520px;width:92%;}
   .setup-logo{font-size:26px;color:var(--accent);margin-bottom:6px;letter-spacing:-1px;}
   .setup-logo span{color:var(--text);}
-  .setup-sub{color:var(--text2);font-size:14px;margin-bottom:22px;line-height:1.6;}
+  .setup-sub{color:var(--text2);font-size:12px;margin-bottom:22px;line-height:1.6;}
   .setup-steps{background:var(--bg3);border-radius:var(--rs);padding:18px 20px;margin-bottom:22px;}
-  .setup-step{display:flex;gap:12px;align-items:flex-start;margin-bottom:10px;font-size:13px;color:var(--text2);line-height:1.5;}
+  .setup-step{display:flex;gap:12px;align-items:flex-start;margin-bottom:10px;font-size:12px;color:var(--text2);line-height:1.5;}
   .setup-step:last-child{margin-bottom:0;}
-  .step-n{min-width:20px;height:20px;border-radius:50%;background:var(--accent2);color:var(--accent);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px;}
+  .step-n{min-width:20px;height:20px;border-radius:50%;background:var(--accent2);color:var(--accent);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px;}
   .setup-steps a{color:var(--accent);text-decoration:none;font-weight:600;}
-  .setup-lbl{font-size:11px;color:var(--text3);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:6px;}
-  .setup-in{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rs);color:var(--text);font-family:var(--mono);font-size:13px;padding:11px 14px;outline:none;margin-bottom:12px;transition:border-color 0.2s;}
+  .setup-lbl{font-size:12px;color:var(--text3);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:6px;}
+  .setup-in{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rs);color:var(--text);font-family:var(--sans);font-size:12px;padding:11px 14px;outline:none;margin-bottom:12px;transition:border-color 0.2s;}
   .setup-in:focus{border-color:var(--accent);}
-  .btn-pri{width:100%;background:var(--accent);color:#fff;border:none;border-radius:var(--rs);font-family:var(--sans);font-size:15px;font-weight:600;padding:13px;cursor:pointer;transition:opacity 0.2s;}
+  .btn-pri{width:100%;background:var(--accent-btn);color:#fff;border:none;border-radius:var(--rs);font-family:var(--sans);font-size:12px;font-weight:600;padding:13px;cursor:pointer;transition:opacity 0.2s;}
   .btn-pri:hover{opacity:0.85;}
   .btn-skip{background:transparent;color:var(--text2);border:1px solid var(--border2);margin-top:10px;}
 
@@ -66,16 +70,21 @@
   #app{display:none;min-height:100vh;}
   .sidebar{position:fixed;left:0;top:0;bottom:0;width:240px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:50;transition:transform 0.3s;}
   .sb-logo{padding:0;}
-  .nav-sec{padding:20px 20px 6px;font-size:10px;font-weight:700;color:var(--text3);letter-spacing:0.12em;text-transform:uppercase;}
-  .nav-item{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;color:var(--text2);font-size:13px;font-weight:500;cursor:pointer;transition:all 0.15s;margin:2px 8px;border:1px solid transparent;}
+  .sb-word{font-family:var(--sans);font-weight:900;font-style:italic;letter-spacing:-0.5px;font-size:26px;color:var(--text);line-height:1;}
+  .sb-word b{color:var(--accent);}
+  /* Dashboard Local Time clock: gold in dark theme (default), black in light theme only. */
+  #dash-local-time{color:var(--gold);}
+  [data-theme="light"] #dash-local-time{color:#000;}
+  .nav-sec{padding:20px 20px 6px;font-size:12px;font-weight:700;color:var(--text3);letter-spacing:0.12em;text-transform:uppercase;}
+  .nav-item{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;color:var(--text2);font-size:15px;font-weight:500;cursor:pointer;transition:all 0.15s;margin:2px 8px;border:1px solid transparent;}
   .nav-item:hover{background:var(--bg3);color:var(--text);}
   .nav-item.active{background:var(--accent2);color:var(--nav-active);border-color:rgba(139,124,255,0.25);box-shadow:inset 3px 0 0 var(--accent);}
   /* THEME TOGGLE (sidebar) */
-  .theme-toggle{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;color:var(--text2);font-size:13px;font-weight:500;cursor:pointer;margin:10px 8px 2px;border:1px solid var(--border);background:var(--bg3);font-family:var(--sans);width:calc(100% - 16px);text-align:left;}
+  .theme-toggle{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;color:var(--text2);font-size:15px;font-weight:500;cursor:pointer;margin:10px 8px 2px;border:1px solid var(--border);background:var(--bg3);font-family:var(--sans);width:calc(100% - 16px);text-align:left;}
   .theme-toggle:hover{color:var(--text);border-color:var(--border2);}
   .theme-toggle svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;}
   .theme-toggle .tt-lbl{flex:1;}
-  .theme-toggle .tt-state{font-size:11px;color:var(--text3);font-weight:700;letter-spacing:0.06em;text-transform:uppercase;}
+  .theme-toggle .tt-state{font-size:12px;color:var(--text3);font-weight:700;letter-spacing:0.06em;text-transform:uppercase;}
   .nav-ic{width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;}
   .nav-ic svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
   .sync-bar{margin-top:auto;padding:14px 16px;border-top:1px solid var(--border);}
@@ -90,15 +99,15 @@
   .view{display:none;}.view.active{display:block;}
   .ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px;}
   .ptitle{font-family:var(--sans);font-size:22px;font-weight:800;letter-spacing:-0.4px;}
-  .psub{font-size:13px;color:var(--text2);margin-top:3px;}
+  .psub{font-size:12px;color:var(--text2);margin-top:3px;}
 
   /* DASHBOARD RANGE PILLS + SEARCH */
   .range-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:18px;}
-  .range-pill{padding:8px 16px;border-radius:10px;border:1px solid var(--border);background:var(--bg2);color:var(--text2);font-family:var(--sans);font-size:13px;font-weight:600;cursor:pointer;transition:all 0.15s;}
+  .range-pill{padding:8px 16px;border-radius:10px;border:1px solid var(--border);background:var(--bg2);color:var(--text2);font-family:var(--sans);font-size:12px;font-weight:600;cursor:pointer;transition:all 0.15s;}
   .range-pill:hover{color:var(--text);border-color:var(--border2);}
-  .range-pill.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .range-pill.active{background:var(--accent-btn);border-color:var(--accent-btn);color:#fff;}
   .dash-search{margin-left:auto;display:flex;gap:8px;align-items:center;}
-  .dash-search input{width:200px;padding:8px 12px;font-size:13px;}
+  .dash-search input{width:200px;padding:8px 12px;font-size:12px;}
   /* DASHBOARD 4-CARD GRID (screenshot layout) */
   .sg4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;}
   .sc .sc-main{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
@@ -107,7 +116,7 @@
   /* DASHBOARD LAYOUT: calendar + weekly summary */
   .dash-layout{display:grid;grid-template-columns:1fr 300px;gap:16px;margin-bottom:20px;align-items:start;}
   .week-panel{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:20px;box-shadow:var(--shadow);}
-  .week-title{font-size:11px;color:var(--text3);letter-spacing:0.1em;text-transform:uppercase;font-weight:600;margin-bottom:14px;}
+  .week-title{font-size:12px;color:var(--text3);letter-spacing:0.1em;text-transform:uppercase;font-weight:600;margin-bottom:14px;}
   .week-card{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:12px;}
   .week-card:last-child{margin-bottom:0;}
   .week-card.win{border-color:rgba(0,208,132,0.25);}
@@ -115,18 +124,18 @@
   .week-head{display:flex;justify-content:space-between;font-size:12px;color:var(--text2);margin-bottom:8px;}
   .week-head b{color:var(--text);font-weight:700;}
   .week-body{display:flex;justify-content:space-between;gap:12px;}
-  .week-lbl{font-size:10px;color:var(--text3);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:2px;}
-  .week-pnl{font-family:var(--mono);font-size:18px;font-weight:700;}
-  .week-trades{font-family:var(--mono);font-size:18px;font-weight:700;color:var(--text);}
-  .week-sub{font-size:11px;color:var(--text3);}
+  .week-lbl{font-size:12px;color:var(--text3);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:2px;}
+  .week-pnl{font-family:var(--sans);font-size:12px;font-weight:700;}
+  .week-trades{font-family:var(--sans);font-size:12px;font-weight:700;color:var(--text);}
+  .week-sub{font-size:12px;color:var(--text3);}
   @media(max-width:1100px){.dash-layout{grid-template-columns:1fr;}.sg4{grid-template-columns:repeat(2,1fr);}}
 
   /* STAT CARDS */
   .sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:24px;}
   .sc{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:18px 18px 16px;position:relative;overflow:hidden;transition:border-color 0.2s;box-shadow:var(--shadow);}
   .sc:hover{border-color:var(--border2);}
-  .sc-lbl{font-size:10px;font-weight:700;color:var(--text3);letter-spacing:0.12em;text-transform:uppercase;margin-bottom:8px;}
-  .sc-val{font-family:var(--mono);font-size:26px;font-weight:700;letter-spacing:-0.5px;}
+  .sc-lbl{font-size:12px;font-weight:700;color:var(--text3);letter-spacing:0.12em;text-transform:uppercase;margin-bottom:8px;}
+  .sc-val{font-family:var(--sans);font-size:15px;font-weight:700;letter-spacing:-0.5px;}
   .sc-val.g{color:var(--green);}.sc-val.r{color:var(--red);}.sc-val.a{color:var(--accent);}.sc-val.go{color:var(--gold);}
   .sc-sub{font-size:12px;color:var(--text3);margin-top:4px;}
   .sc-bar{position:absolute;bottom:0;left:0;height:2px;border-radius:0 2px 0 0;}
@@ -134,52 +143,52 @@
   /* CHARTS */
   .cr{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:22px;}
   .cc{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:24px;box-shadow:var(--shadow);}
-  .ct{font-size:9px;color:var(--text3);margin-bottom:14px;letter-spacing:0.1em;text-transform:uppercase;font-weight:600;}
+  .ct{font-size:12px;color:var(--text3);margin-bottom:14px;letter-spacing:0.1em;text-transform:uppercase;font-weight:600;}
   .cw{position:relative;height:185px;}
 
   /* TABLE */
   .tc{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);}
   .th2{padding:16px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
-  .tt{font-size:14px;font-weight:500;}
+  .tt{font-size:12px;font-weight:500;}
   table{width:100%;border-collapse:collapse;}
-  th{font-size:10px;color:var(--text3);letter-spacing:0.08em;text-transform:uppercase;padding:12px 16px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap;font-weight:700;}
+  th{font-size:12px;color:var(--text3);letter-spacing:0.08em;text-transform:uppercase;padding:12px 16px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap;font-weight:700;}
   .tc table thead th{position:sticky;top:0;background:var(--bg2);z-index:1;}
   #view-trades table th:nth-child(5),#view-trades table th:nth-child(6),#view-trades table th:nth-child(7),#view-trades table td:nth-child(5),#view-trades table td:nth-child(6),#view-trades table td:nth-child(7){text-align:right;}
-  td{padding:13px 16px;font-size:13px;border-bottom:1px solid var(--line);vertical-align:middle;}
+  td{padding:13px 16px;font-size:12px;border-bottom:1px solid var(--line);vertical-align:middle;}
   tr:last-child td{border-bottom:none;}
   tr:hover td{background:var(--hover);}
-  .tm{font-family:var(--mono);font-size:12px;}
-  .badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:700;letter-spacing:0.05em;}
+  .tm{font-family:var(--sans);font-size:12px;}
+  .badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:700;letter-spacing:0.05em;}
   .bl{background:var(--green2);color:var(--green);}
   .bs{background:var(--red2);color:var(--red);}
   .bw{background:var(--green2);color:var(--green);}
   .blo{background:var(--red2);color:var(--red);}
   .bbe{background:rgba(139,145,160,0.15);color:var(--text2);}
-  .pp{color:var(--green);font-family:var(--mono);font-size:12px;}
-  .pn{color:var(--red);font-family:var(--mono);font-size:12px;}
+  .pp{color:var(--green);font-family:var(--sans);font-size:12px;}
+  .pn{color:var(--red);font-family:var(--sans);font-size:12px;}
 
   /* BUTTONS */
-  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;border-radius:10px;font-family:var(--sans);font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all 0.15s;}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;border-radius:10px;font-family:var(--sans);font-size:12px;font-weight:600;cursor:pointer;border:none;transition:all 0.15s;}
   .btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
-  .ba{background:var(--accent);color:#fff;box-shadow:0 4px 14px rgba(139,124,255,0.35);}.ba:hover{opacity:0.92;}
+  .ba{background:var(--accent-btn);color:#fff;box-shadow:0 4px 14px rgba(139,124,255,0.35);}.ba:hover{opacity:0.92;}
   .bg{background:var(--bg3);color:var(--text2);border:1px solid var(--border);}.bg:hover{color:var(--text);border-color:var(--border2);}
   .bd{background:var(--red2);color:var(--red);border:1px solid rgba(255,77,109,0.2);}.bd:hover{background:rgba(255,77,109,0.22);}
-  .bsm{padding:5px 9px;font-size:11px;}
+  .bsm{padding:5px 9px;font-size:12px;}
 
   /* MODAL */
   .mo{position:fixed;inset:0;background:rgba(0,0,0,0.75);backdrop-filter:blur(4px);z-index:200;display:none;align-items:center;justify-content:center;padding:20px;}
   .mo.open{display:flex;}
   .modal{background:var(--bg2);border:1px solid var(--border2);border-radius:18px;padding:30px;width:100%;max-width:600px;max-height:92vh;overflow-y:auto;box-shadow:0 24px 64px rgba(0,0,0,0.55);}
-  .mt{font-family:var(--mono);font-size:17px;margin-bottom:22px;}
+  .mt{font-family:var(--sans);font-size:12px;margin-bottom:22px;}
   .fg{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
   .fgp{display:flex;flex-direction:column;gap:5px;}
   .fgp.full{grid-column:1/-1;}
   .calc-box{grid-column:1/-1;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rs);padding:12px 14px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
-  .cb-lbl{font-size:10px;color:var(--text3);letter-spacing:0.06em;text-transform:uppercase;}
-  .cb-val{font-size:16px;font-weight:700;font-family:var(--mono);margin-top:2px;}
-  .fhint{font-size:11px;color:var(--text3);line-height:1.5;}
-  label{font-size:11px;color:var(--text2);letter-spacing:0.04em;text-transform:uppercase;}
-  input,select,textarea{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rs);color:var(--text);font-family:var(--sans);font-size:14px;padding:10px 12px;outline:none;transition:border-color 0.2s;width:100%;}
+  .cb-lbl{font-size:12px;color:var(--text3);letter-spacing:0.06em;text-transform:uppercase;}
+  .cb-val{font-size:12px;font-weight:700;font-family:var(--sans);margin-top:2px;}
+  .fhint{font-size:12px;color:var(--text3);line-height:1.5;}
+  label{font-size:12px;color:var(--text2);letter-spacing:0.04em;text-transform:uppercase;}
+  input,select,textarea{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rs);color:var(--text);font-family:var(--sans);font-size:12px;padding:10px 12px;outline:none;transition:border-color 0.2s;width:100%;}
   input:focus,select:focus,textarea:focus{border-color:var(--accent);}
   select option{background:var(--bg3);}
   textarea{resize:vertical;min-height:110px;line-height:1.6;}
@@ -188,9 +197,9 @@
   /* CALENDAR */
   .cal-wrap{max-width:760px;}
   .cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
-  .cal-mo{font-family:var(--mono);font-size:16px;letter-spacing:-0.3px;}
+  .cal-mo{font-family:var(--sans);font-size:12px;letter-spacing:-0.3px;}
   .cal-dow-row{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:3px;}
-  .cal-dow{text-align:center;font-size:10px;color:var(--text3);padding:4px 0;letter-spacing:0.06em;text-transform:uppercase;}
+  .cal-dow{text-align:center;font-size:12px;color:var(--text3);padding:4px 0;letter-spacing:0.06em;text-transform:uppercase;}
   .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;}
   .cd{height:78px;border-radius:10px;display:flex;flex-direction:column;padding:8px 10px;border:1px solid transparent;cursor:default;transition:border-color 0.15s;}
   .cd.empty{background:var(--bg);}
@@ -210,19 +219,19 @@
   .cd.loss1 .dp,.cd.loss2 .dp,.cd.loss3 .dp{color:var(--red);}
   .cd.win1 .dtc,.cd.win2 .dtc,.cd.win3 .dtc{color:var(--green);}
   .cd.loss1 .dtc,.cd.loss2 .dtc,.cd.loss3 .dtc{color:var(--red);}
-  .cal-legend{display:flex;align-items:center;gap:6px;justify-content:flex-end;font-size:11px;color:var(--text3);padding-top:10px;}
+  .cal-legend{display:flex;align-items:center;gap:6px;justify-content:flex-end;font-size:12px;color:var(--text3);padding-top:10px;}
   .cal-legend .sw{width:12px;height:12px;border-radius:3px;display:inline-block;}
   .cd.today{border-color:var(--accent)!important;}
   .cd.ht{cursor:pointer;}.cd.ht:hover{border-color:var(--border2)!important;}
-  .cd .dn{font-size:11px;color:var(--text3);font-family:var(--mono);}
+  .cd .dn{font-size:12px;color:var(--text3);font-family:var(--sans);}
   .cd.win .dn{color:var(--green);}.cd.loss .dn{color:var(--red);}
-  .cd .dp{font-family:var(--mono);font-size:12px;font-weight:700;margin-top:auto;}
-  .cd .dtc{font-size:10px;margin-top:1px;}
+  .cd .dp{font-family:var(--sans);font-size:12px;font-weight:700;margin-top:auto;}
+  .cd .dtc{font-size:12px;margin-top:1px;}
   .cd.win .dp{color:var(--green);}.cd.loss .dp{color:var(--red);}
   .cd.win .dtc{color:var(--green);}.cd.loss .dtc{color:var(--red);}
   .cal-sum{display:flex;gap:22px;padding:13px 0 2px;border-top:1px solid var(--border);margin-top:10px;flex-wrap:wrap;}
   .csi{font-size:12px;color:var(--text3);}
-  .csi span{font-family:var(--mono);font-size:13px;font-weight:700;}
+  .csi span{font-family:var(--sans);font-size:12px;font-weight:700;}
 
   /* ANALYSIS */
   .ag{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;} .ag>.ic[style*="grid-column"]{grid-column:1/-1;}
@@ -234,26 +243,26 @@
   .day-card{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:10px;}
   .day-card:last-child{margin-bottom:0;}
   .day-card-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;}
-  .day-card-date{font-size:13px;font-weight:700;}
-  .day-card-pnl{font-family:var(--mono);font-size:16px;font-weight:700;}
+  .day-card-date{font-size:12px;font-weight:700;}
+  .day-card-pnl{font-family:var(--sans);font-size:12px;font-weight:700;}
   .day-card-meta{display:flex;gap:14px;margin-top:6px;font-size:12px;color:var(--text2);flex-wrap:wrap;}
-  .day-card-meta b{color:var(--text);font-family:var(--mono);font-weight:700;}
+  .day-card-meta b{color:var(--text);font-family:var(--sans);font-weight:700;}
   .bw-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
-  .bw-col-title{font-size:11px;color:var(--text3);letter-spacing:0.08em;text-transform:uppercase;font-weight:700;margin-bottom:10px;}
-  .bw-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px;}
+  .bw-col-title{font-size:12px;color:var(--text3);letter-spacing:0.08em;text-transform:uppercase;font-weight:700;margin-bottom:10px;}
+  .bw-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:12px;}
   .bw-row:last-child{border-bottom:none;}
   .bw-sym{font-weight:700;}
-  .bw-date{font-size:11px;color:var(--text3);margin-left:6px;}
-  .bw-pnl{font-family:var(--mono);font-weight:700;white-space:nowrap;}
-  .bw-r{font-family:var(--mono);font-size:11px;color:var(--text3);margin-left:8px;white-space:nowrap;}
+  .bw-date{font-size:12px;color:var(--text3);margin-left:6px;}
+  .bw-pnl{font-family:var(--sans);font-weight:700;white-space:nowrap;}
+  .bw-r{font-family:var(--sans);font-size:12px;color:var(--text3);margin-left:8px;white-space:nowrap;}
   .an-chart-wrap{position:relative;height:200px;margin-bottom:20px;min-width:0;}
   #daily-pnl-summary{flex-wrap:wrap;gap:4px 10px;}
   .ic{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:24px;box-shadow:var(--shadow);}
   .ic.ic-compact{padding:14px 18px;}
   .ic.ic-compact .it{margin-bottom:8px;}
-  .it{font-size:11px;color:var(--text3);margin-bottom:16px;letter-spacing:0.06em;text-transform:uppercase;}
+  .it{font-size:12px;color:var(--text3);margin-bottom:16px;letter-spacing:0.06em;text-transform:uppercase;}
   .rw{display:flex;align-items:center;gap:20px;}
-  .rp{font-family:var(--mono);font-size:30px;font-weight:700;color:var(--green);}
+  .rp{font-family:var(--sans);font-size:15px;font-weight:700;color:var(--green);}
   .rl{font-size:12px;color:var(--text2);margin-top:3px;}
 
   /* SESSIONS */
@@ -261,12 +270,12 @@
   .sess-row>*{min-width:0;}
   .sess-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:18px 20px 22px;position:relative;overflow:hidden;box-shadow:var(--shadow);min-width:0;}
   .sess-card.live-open{border-color:rgba(0,208,132,0.45);}
-  .sess-hint{font-size:11px;color:var(--text2);margin-top:8px;line-height:1.5;}
-  .sess-count{font-family:var(--mono);font-size:12px;color:var(--text);margin-top:6px;}
-  .sess-name{font-size:11px;letter-spacing:0.08em;text-transform:uppercase;font-weight:700;margin-bottom:4px;}
-  .sess-utc{font-family:var(--mono);font-size:12px;color:var(--text3);}
-  .sess-local{font-size:11px;color:var(--text2);margin-top:6px;}
-  .sess-status{position:absolute;top:13px;right:13px;font-size:10px;font-weight:700;letter-spacing:0.06em;padding:2px 8px;border-radius:3px;}
+  .sess-hint{font-size:12px;color:var(--text2);margin-top:8px;line-height:1.5;}
+  .sess-count{font-family:var(--sans);font-size:12px;color:var(--text);margin-top:6px;}
+  .sess-name{font-size:12px;letter-spacing:0.08em;text-transform:uppercase;font-weight:700;margin-bottom:4px;}
+  .sess-utc{font-family:var(--sans);font-size:12px;color:var(--text3);}
+  .sess-local{font-size:12px;color:var(--text2);margin-top:6px;}
+  .sess-status{position:absolute;top:13px;right:13px;font-size:12px;font-weight:700;letter-spacing:0.06em;padding:2px 8px;border-radius:3px;}
   .live{background:rgba(0,208,132,0.15);color:var(--green);}
   .closed{background:var(--bg3);color:var(--text3);}
   .sess-bar{position:absolute;bottom:0;left:0;height:4px;width:0;transition:width 0.6s;}
@@ -279,8 +288,8 @@
   /* NEWS */
   .nc{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);margin-bottom:22px;overflow:hidden;}
   .nh{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
-  .nh-title{font-size:13px;font-weight:600;}
-  .nh-hint{font-size:11px;color:var(--text3);}
+  .nh-title{font-size:12px;font-weight:600;}
+  .nh-hint{font-size:12px;color:var(--text3);}
   .news-table{width:100%;min-width:720px;border-collapse:collapse;table-layout:fixed;}
   .news-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
   .news-list{display:none;}
@@ -288,32 +297,32 @@
   .news-card.past{opacity:0.55;}
   .news-card.next-up{border-color:rgba(139,124,255,0.5);}
   .news-card-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap;}
-  .news-card-name{font-size:14px;font-weight:600;line-height:1.35;overflow-wrap:anywhere;}
+  .news-card-name{font-size:12px;font-weight:600;line-height:1.35;overflow-wrap:anywhere;}
   .news-card-meta{font-size:12px;color:var(--text2);margin-top:6px;line-height:1.6;}
   .news-card-note{font-size:12px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:10px;color:var(--text);}
   .news-card-actions{display:flex;gap:6px;margin-top:12px;}
   .imp-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;flex-shrink:0;}
-  .news-watch{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:14px 18px;margin-bottom:16px;font-size:13px;line-height:1.6;min-width:0;}
+  .news-watch{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:14px 18px;margin-bottom:16px;font-size:12px;line-height:1.6;min-width:0;}
   .news-watch b{color:var(--text);}
   .news-day-pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;}
   .day-pill{padding:7px 14px;border-radius:10px;border:1px solid var(--border);background:var(--bg2);color:var(--text2);font-family:var(--sans);font-size:12px;font-weight:600;cursor:pointer;}
-  .day-pill.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .day-pill.active{background:var(--accent-btn);border-color:var(--accent-btn);color:#fff;}
   .n-err{color:var(--red);font-size:12px;display:none;margin-bottom:10px;}
-  .news-table th{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.07em;padding:9px 8px;text-align:left;border-bottom:1px solid var(--border);background:var(--bg3);white-space:normal;line-height:1.4;overflow-wrap:break-word;}
+  .news-table th{font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:0.07em;padding:9px 8px;text-align:left;border-bottom:1px solid var(--border);background:var(--bg3);white-space:normal;line-height:1.4;overflow-wrap:break-word;}
   .news-table td{padding:11px 12px;font-size:12px;border-bottom:1px solid var(--line);vertical-align:middle;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .news-table tr:last-child td{border-bottom:none;}
   .news-table tr:hover td{background:var(--hover);}
   .col-date{width:88px;}.col-time{width:68px;}.col-ccy{width:60px;}.col-imp{width:66px;}.col-prev{width:72px;}.col-act{width:72px;}.col-bias{width:90px;}.col-nnotes{min-width:120px;}.col-del{width:40px;text-align:center;}
-  .ih{color:var(--red);font-weight:700;font-size:10px;letter-spacing:0.06em;}
-  .im{color:var(--gold);font-weight:700;font-size:10px;letter-spacing:0.06em;}
-  .il{color:var(--text3);font-weight:700;font-size:10px;letter-spacing:0.06em;}
+  .ih{color:var(--red);font-weight:700;font-size:12px;letter-spacing:0.06em;}
+  .im{color:var(--gold);font-weight:700;font-size:12px;letter-spacing:0.06em;}
+  .il{color:var(--text3);font-weight:700;font-size:12px;letter-spacing:0.06em;}
   .n-add{padding:14px 12px;border-top:1px solid var(--border);background:var(--bg3);}
   .n-add-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end;min-width:0;}
   .n-add-grid>*{min-width:0;}
   .n-add-grid .n-wide{grid-column:span 2;}
-  .n-add-grid .n-add-btn{height:44px;font-size:14px;font-weight:700;width:100%;}
-  .n-add-grid input,.n-add-grid select{padding:9px 11px;font-size:13px;height:40px;width:100%;min-width:0;}
-  .n-add-grid textarea{padding:9px 11px;font-size:13px;width:100%;min-width:0;resize:vertical;min-height:64px;}
+  .n-add-grid .n-add-btn{height:44px;font-size:12px;font-weight:700;width:100%;}
+  .n-add-grid input,.n-add-grid select{padding:9px 11px;font-size:12px;height:40px;width:100%;min-width:0;}
+  .n-add-grid textarea{padding:9px 11px;font-size:12px;width:100%;min-width:0;resize:vertical;min-height:64px;}
   /* DATE / TIME INPUTS — iOS Safari renders type=date/time as native controls
      that ignore the app's height/padding and centre the value, so they came
      out ~2-3x taller than text/select inputs. Resetting -webkit-appearance
@@ -341,7 +350,7 @@
   input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date-and-time-value{text-align:left;min-height:0;line-height:1.2;}
   input[type="date"]::-webkit-calendar-picker-indicator,input[type="time"]::-webkit-calendar-picker-indicator{opacity:0.55;cursor:pointer;}
   .n-add-grid input[type="date"],.n-add-grid input[type="time"]{height:40px;min-height:40px;max-height:40px;}
-  .n-add-lbl{display:block;font-size:9px;color:var(--text3);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:3px;}
+  .n-add-lbl{display:block;font-size:12px;color:var(--text3);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:3px;}
   @media(max-width:960px){.hide-sm{display:none;}}
 
   /* SESSIONS & NEWS — MOBILE */
@@ -357,7 +366,7 @@
   }
   /* SETTINGS */
   .ss{margin-bottom:26px;}
-  .ss-title{font-size:13px;font-weight:600;margin-bottom:4px;}
+  .ss-title{font-size:12px;font-weight:600;margin-bottom:4px;}
   .ss-sub{font-size:12px;color:var(--text2);margin-bottom:14px;line-height:1.5;}
   .div{height:1px;background:var(--border);margin:22px 0;}
 
@@ -369,15 +378,15 @@
     .sidebar{transform:translateX(-100%);width:260px;}.sidebar.open{transform:translateX(0);box-shadow:0 0 48px rgba(0,0,0,0.6);}
     .main{margin-left:0;padding:16px;}.hamburger{display:flex;}
     .mobile-topbar{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:40;margin:-16px -16px 16px;padding:12px 16px;background:var(--topbar);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);}
-    .mobile-topbar .mb-word{font-weight:900;font-style:italic;letter-spacing:-0.5px;font-size:17px;}
+    .mobile-topbar .mb-word{font-weight:900;font-style:italic;letter-spacing:-0.5px;font-size:26px;}
     .mobile-topbar .mb-word b{color:var(--accent);}
     .sg{grid-template-columns:repeat(2,1fr);gap:12px;}
     .sc{padding:14px;}
-    .sc-val{font-size:21px;}
+    .sc-val{font-size:15px;}
     .cd{height:56px;}
     .cr{grid-template-columns:1fr;}.sg{grid-template-columns:repeat(2,1fr);}
     .fg{grid-template-columns:1fr;}.ph{gap:12px;flex-wrap:wrap;}
-    .cd{height:54px;padding:5px 6px;}.cd .dp{font-size:10px;}
+    .cd{height:54px;padding:5px 6px;}.cd .dp{font-size:12px;}
     .nr{grid-template-columns:70px 1fr 60px 40px;}.col-prev,.col-actual2{display:none;}
     .daily-table-wrap{display:none;}.daily-list{display:block;}
     .bw-grid{grid-template-columns:1fr;}
@@ -389,7 +398,7 @@
   .ol-bg{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:49;display:none;}
   .ol-bg.open{display:block;}
   ::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:2px;}
-  .toast{position:fixed;bottom:24px;right:24px;background:var(--bg2);border:1px solid var(--border2);border-radius:10px;padding:11px 18px;font-size:13px;z-index:300;transform:translateY(80px);opacity:0;transition:all 0.3s;pointer-events:none;max-width:340px;}
+  .toast{position:fixed;bottom:24px;right:24px;background:var(--bg2);border:1px solid var(--border2);border-radius:10px;padding:11px 18px;font-size:12px;z-index:300;transform:translateY(80px);opacity:0;transition:all 0.3s;pointer-events:none;max-width:340px;}
   .toast.show{transform:translateY(0);opacity:1;}
   .toast.success{border-color:rgba(0,208,132,0.3);color:var(--green);}
   .toast.error{border-color:rgba(255,77,109,0.3);color:var(--red);}
@@ -398,14 +407,14 @@
   .nb-card:hover{transform:translateY(-1px);}
   .nb-card:hover{border-color:var(--border2);}
   .nb-img-thumb{width:100%;height:160px;object-fit:cover;display:block;background:var(--bg3);}
-  .nb-img-placeholder{width:100%;height:90px;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:28px;opacity:0.25;}
+  .nb-img-placeholder{width:100%;height:90px;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:26px;opacity:0.25;}
   .nb-card-body{padding:16px;}
   .nb-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
-  .nb-card-title{font-size:14px;font-weight:600;line-height:1.3;}
-  .nb-card-sym{font-family:var(--mono);font-size:11px;color:var(--accent);background:var(--accent2);padding:2px 8px;border-radius:3px;}
-  .nb-card-meta{font-size:11px;color:var(--text3);margin-bottom:8px;}
+  .nb-card-title{font-size:12px;font-weight:600;line-height:1.3;}
+  .nb-card-sym{font-family:var(--sans);font-size:12px;color:var(--accent);background:var(--accent2);padding:2px 8px;border-radius:3px;}
+  .nb-card-meta{font-size:12px;color:var(--text3);margin-bottom:8px;}
   .nb-card-preview{font-size:12px;color:var(--text2);line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
-  .nb-type-badge{font-size:10px;font-weight:700;letter-spacing:0.05em;padding:2px 7px;border-radius:3px;text-transform:uppercase;}
+  .nb-type-badge{font-size:12px;font-weight:700;letter-spacing:0.05em;padding:2px 7px;border-radius:3px;text-transform:uppercase;}
   .nb-type-analysis{background:rgba(124,107,255,0.15);color:var(--accent);}
   .nb-type-review{background:rgba(0,208,132,0.12);color:var(--green);}
   .nb-type-plan{background:rgba(59,158,255,0.12);color:var(--blue);}
@@ -414,15 +423,15 @@
   .nb-card-actions{display:flex;gap:6px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);}
 
   /* SYMBOL DROPDOWN */
-  .sym-opt{padding:9px 14px;cursor:pointer;font-size:13px;font-family:var(--mono);color:var(--text2);transition:background 0.1s;}
+  .sym-opt{padding:9px 14px;cursor:pointer;font-size:12px;font-family:var(--sans);color:var(--text2);transition:background 0.1s;}
   .sym-opt:hover,.sym-opt.active{background:var(--accent2);color:var(--text);}
-  .sym-opt .sym-cat{font-size:10px;color:var(--text3);margin-left:8px;font-family:var(--sans);}
-  .sym-section{padding:5px 14px 2px;font-size:10px;color:var(--text3);letter-spacing:0.07em;text-transform:uppercase;background:var(--bg4);}
+  .sym-opt .sym-cat{font-size:12px;color:var(--text3);margin-left:8px;font-family:var(--sans);}
+  .sym-section{padding:5px 14px 2px;font-size:12px;color:var(--text3);letter-spacing:0.07em;text-transform:uppercase;background:var(--bg4);}
 
   .empty-s{text-align:center;padding:48px 20px;color:var(--text3);}
-  .empty-i{font-size:30px;margin-bottom:10px;opacity:0.4;}
+  .empty-i{font-size:26px;margin-bottom:10px;opacity:0.4;}
   /* DASH SESSION PILLS */
-  .sess-pill{display:inline-flex;align-items:center;padding:5px 12px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:0.06em;border:1px solid transparent;cursor:default;transition:all 0.2s;}
+  .sess-pill{display:inline-flex;align-items:center;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:700;letter-spacing:0.06em;border:1px solid transparent;cursor:default;transition:all 0.2s;}
   .sess-pill.live{background:rgba(0,208,132,0.12);border-color:rgba(0,208,132,0.25);color:var(--green);}
   .sess-pill.closed{background:var(--bg3);border-color:var(--border);color:var(--text3);}
   .sess-pill .pill-dot{width:5px;height:5px;border-radius:50%;margin-right:5px;}
@@ -432,15 +441,15 @@
   .pair-row{margin-bottom:10px;}
   .pair-row:last-child{margin-bottom:0;}
   .pair-top{display:flex;align-items:center;gap:12px;margin-bottom:6px;flex-wrap:wrap;}
-  .pair-badge{display:inline-block;padding:3px 10px;border-radius:5px;font-size:11px;font-weight:700;letter-spacing:0.04em;}
-  .pair-stats{font-size:11px;color:var(--text2);flex:1;min-width:0;}
-  .pair-pnl{font-size:11px;font-weight:700;margin-left:auto;}
+  .pair-badge{display:inline-block;padding:3px 10px;border-radius:5px;font-size:12px;font-weight:700;letter-spacing:0.04em;}
+  .pair-stats{font-size:12px;color:var(--text2);flex:1;min-width:0;}
+  .pair-pnl{font-size:12px;font-weight:700;margin-left:auto;}
   .pair-bar-bg{height:4px;border-radius:2px;background:var(--bg4);overflow:hidden;}
   .pair-bar-fill{height:100%;border-radius:2px;transition:width 0.8s;}
   /* CUSTOM RANGE PICKER + DAILY REPORT */
   .custom-range-picker{display:none;gap:8px;align-items:flex-end;flex-wrap:wrap;margin:-6px 0 18px;padding:14px;background:var(--bg2);border:1px solid var(--border);border-radius:12px;min-width:0;}
   .custom-range-picker.open{display:flex;}
-  .custom-range-picker label{font-size:11px;color:var(--text2);display:flex;flex-direction:column;gap:5px;min-width:0;}
+  .custom-range-picker label{font-size:12px;color:var(--text2);display:flex;flex-direction:column;gap:5px;min-width:0;}
   .custom-range-picker input[type="date"]{width:150px;min-width:0;}
   .custom-range-picker .cr-error{flex-basis:100%;color:var(--red);font-size:12px;display:none;}
   .rpt-form{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0;}
@@ -450,17 +459,19 @@
   .rpt-day-nav .btn{flex-shrink:0;}
   .rpt-summary{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch;min-width:0;}
   .rpt-sum-card{flex:1 1 110px;min-width:0;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:10px 12px;}
-  .rpt-sum-lbl{font-size:10px;color:var(--text3);letter-spacing:0.06em;text-transform:uppercase;}
-  .rpt-sum-val{font-size:16px;font-weight:700;font-family:var(--mono);margin-top:3px;overflow-wrap:anywhere;}
+  .rpt-sum-lbl{font-size:12px;color:var(--text3);letter-spacing:0.06em;text-transform:uppercase;}
+  .rpt-sum-val{font-size:12px;font-weight:700;font-family:var(--sans);margin-top:3px;overflow-wrap:anywhere;}
   .rpt-prompts{font-size:12px;color:var(--text2);line-height:1.7;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:10px 14px;}
   .rpt-prompts b{color:var(--text);}
-  .rpt-save{width:100%;height:44px;font-size:14px;font-weight:700;background:var(--gold);color:#000;}
+  .rpt-save{width:100%;height:44px;font-size:12px;font-weight:700;background:var(--gold-btn);color:#000;}
+  /* LIGHT THEME ONLY: Save Note uses the theme purple with white text; dark keeps gold/black. */
+  [data-theme="light"] .rpt-save{background:var(--accent-btn);color:#fff;}
   .rpt-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
   .rpt-table-wrap table{min-width:620px;}
   .rpt-list{display:none;}
   .rpt-card{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin:12px;min-width:0;}
   .rpt-card-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap;}
-  .rpt-card-note{font-size:13px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:10px;color:var(--text);}
+  .rpt-card-note{font-size:12px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:10px;color:var(--text);}
   .rpt-card-actions{display:flex;gap:6px;margin-top:12px;}
   @media(max-width:768px){
     .rpt-table-wrap{display:none;}
@@ -470,7 +481,7 @@
     .custom-range-picker .btn{flex:1 1 auto;}
   }
   /* REPORT */
-  .day-badge{display:inline-block;padding:2px 10px;border-radius:4px;font-size:11px;font-weight:700;letter-spacing:0.04em;}
+  .day-badge{display:inline-block;padding:2px 10px;border-radius:4px;font-size:12px;font-weight:700;letter-spacing:0.04em;}
   .day-mon{background:rgba(124,107,255,0.2);color:var(--accent);}
   .day-tue{background:rgba(59,158,255,0.18);color:var(--blue);}
   .day-wed{background:rgba(0,208,132,0.15);color:var(--green);}
@@ -494,13 +505,13 @@ try{var __t=localStorage.getItem('tl_theme');if(__t!=='light'&&__t!=='dark'){__t
 
     <!-- TAB SWITCHER -->
     <div style="display:flex;gap:0;margin-bottom:20px;border:1px solid var(--border2);border-radius:var(--rs);overflow:hidden;">
-      <button id="tab-firebase" onclick="showTab('firebase')" style="flex:1;padding:10px;background:var(--accent);color:#fff;border:none;cursor:pointer;font-size:12px;font-weight:600;">Firebase (Recommended)</button>
+      <button id="tab-firebase" onclick="showTab('firebase')" style="flex:1;padding:10px;background:var(--accent-btn);color:#fff;border:none;cursor:pointer;font-size:12px;font-weight:600;">Firebase (Recommended)</button>
       <button id="tab-local" onclick="showTab('local')" style="flex:1;padding:10px;background:var(--bg3);color:var(--text2);border:none;cursor:pointer;font-size:12px;">Local Only</button>
     </div>
 
     <!-- FIREBASE TAB -->
     <div id="tab-content-firebase">
-      <div id="fb-not-configured" style="display:none;padding:14px 16px;background:var(--bg3);border-radius:var(--rs);font-size:13px;color:var(--text2);line-height:1.6;">
+      <div id="fb-not-configured" style="display:none;padding:14px 16px;background:var(--bg3);border-radius:var(--rs);font-size:12px;color:var(--text2);line-height:1.6;">
         The site owner hasn't set up cloud sync yet. Please use <strong style="color:var(--text)">Local Only</strong> for now.
       </div>
       <div id="fb-auth-ui">
@@ -508,7 +519,7 @@ try{var __t=localStorage.getItem('tl_theme');if(__t!=='light'&&__t!=='dark'){__t
 
         <!-- LOGIN / SIGNUP SWITCHER -->
         <div style="display:flex;gap:0;margin-bottom:16px;border:1px solid var(--border2);border-radius:var(--rs);overflow:hidden;">
-          <button id="auth-tab-login" onclick="showAuthTab('login')" style="flex:1;padding:9px;background:var(--accent);color:#fff;border:none;cursor:pointer;font-size:12px;font-weight:600;">Log In</button>
+          <button id="auth-tab-login" onclick="showAuthTab('login')" style="flex:1;padding:9px;background:var(--accent-btn);color:#fff;border:none;cursor:pointer;font-size:12px;font-weight:600;">Log In</button>
           <button id="auth-tab-signup" onclick="showAuthTab('signup')" style="flex:1;padding:9px;background:var(--bg3);color:var(--text2);border:none;cursor:pointer;font-size:12px;">Sign Up</button>
         </div>
 
@@ -529,8 +540,8 @@ try{var __t=localStorage.getItem('tl_theme');if(__t!=='light'&&__t!=='dark'){__t
 
     <!-- LOCAL TAB -->
     <div id="tab-content-local" style="display:none;">
-      <p style="color:var(--text2);font-size:13px;line-height:1.6;margin-bottom:16px;" id="local-tab-note">Data is saved only in <em>this browser</em>. Switching browser or device = no data. Use an account above for cross-device sync, once cloud sync is set up.</p>
-      <button class="btn-pri" onclick="doLocal()" style="background:var(--bg3);border:1px solid var(--border2);">Continue with Local Storage</button>
+      <p style="color:var(--text2);font-size:12px;line-height:1.6;margin-bottom:16px;" id="local-tab-note">Data is saved only in <em>this browser</em>. Switching browser or device = no data. Use an account above for cross-device sync, once cloud sync is set up.</p>
+      <button class="btn-pri" onclick="doLocal()" style="background:var(--bg3);border:1px solid var(--border2);color:var(--text);">Continue with Local Storage</button>
     </div>
   </div>
 </div>
@@ -540,14 +551,7 @@ try{var __t=localStorage.getItem('tl_theme');if(__t!=='light'&&__t!=='dark'){__t
   <div class="ol-bg" id="ol-bg" onclick="closeSB()"></div>
   <div class="sidebar" id="sidebar">
 <div class="sb-logo" style="padding:14px 16px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;">
-  <svg viewBox="0 0 180 48" width="170" height="40" xmlns="http://www.w3.org/2000/svg">
-    <!-- FZ in purple bold italic -->
-    <text x="2" y="36" font-family="Arial Black, Arial, sans-serif" font-size="30" font-weight="900" font-style="italic"
-      style="fill:var(--accent)" letter-spacing="-1" transform="skewX(-8)">FZ</text>
-    <!-- TRADE in white bold italic -->
-    <text x="40" y="36" font-family="Arial Black, Arial, sans-serif" font-size="30" font-weight="900" font-style="italic"
-      style="fill:var(--text)" letter-spacing="-1" transform="skewX(-8)">TRADE</text>
-  </svg>
+  <span class="sb-word"><b>FZ</b>TRADE</span>
 </div>
     <button class="theme-toggle" id="theme-toggle-sb" onclick="toggleTheme()" aria-label="Switch theme"></button>
     <div class="nav-sec">Main</div>
@@ -605,8 +609,8 @@ try{var __t=localStorage.getItem('tl_theme');if(__t!=='light'&&__t!=='dark'){__t
           <div id="dash-sessions" style="display:flex;gap:6px;align-items:center;"></div>
           <!-- Local Clock -->
           <div style="text-align:right;">
-            <div id="dash-local-time" style="font-size:22px;font-weight:700;color:var(--gold);letter-spacing:0.02em;line-height:1;">--:--:--</div>
-            <div id="dash-tz-label" style="font-size:10px;color:var(--text3);letter-spacing:0.08em;text-transform:uppercase;margin-top:2px;">Local Time</div>
+            <div id="dash-local-time" style="font-size:22px;font-weight:700;letter-spacing:0.02em;line-height:1;">--:--:--</div>
+            <div id="dash-tz-label" style="font-size:12px;color:var(--text3);letter-spacing:0.08em;text-transform:uppercase;margin-top:2px;">Local Time</div>
           </div>
           <button class="btn ba" onclick="openModal()">＋ Add Trade</button>
         </div>
@@ -642,8 +646,8 @@ try{var __t=localStorage.getItem('tl_theme');if(__t!=='light'&&__t!=='dark'){__t
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
           <div class="it" style="margin-bottom:0;">EQUITY CURVE</div>
           <div style="display:flex;gap:22px;font-size:12px;color:var(--text2);">
-            <div>Current Equity: <strong id="eq-current" style="color:var(--text);font-family:var(--mono);">$0.00</strong></div>
-            <div>Max Drawdown: <strong id="eq-maxdd" style="color:var(--red);font-family:var(--mono);">$0.00</strong></div>
+            <div>Current Equity: <strong id="eq-current" style="color:var(--text);font-family:var(--sans);">$0.00</strong></div>
+            <div>Max Drawdown: <strong id="eq-maxdd" style="color:var(--red);font-family:var(--sans);">$0.00</strong></div>
           </div>
         </div>
         <div style="position:relative;height:220px;"><canvas id="ch-equity"></canvas></div>
@@ -678,8 +682,8 @@ try{var __t=localStorage.getItem('tl_theme');if(__t!=='light'&&__t!=='dark'){__t
       <div class="ph">
         <div><div class="ptitle">All Trades</div><div class="psub">Full history</div></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-          <input type="text" id="t-search" placeholder="Search symbol..." style="width:140px;padding:8px 11px;font-size:13px;" oninput="renderTrades()">
-          <select id="t-side" onchange="renderTrades()" style="padding:8px 11px;font-size:13px;width:auto;">
+          <input type="text" id="t-search" placeholder="Search symbol..." style="width:140px;padding:8px 11px;font-size:12px;" oninput="renderTrades()">
+          <select id="t-side" onchange="renderTrades()" style="padding:8px 11px;font-size:12px;width:auto;">
             <option value="">All Sides</option><option>Long</option><option>Short</option>
           </select>
           <button class="btn ba" onclick="openModal()">＋ Add Trade</button>
@@ -705,8 +709,8 @@ try{var __t=localStorage.getItem('tl_theme');if(__t!=='light'&&__t!=='dark'){__t
 
       <!-- Filter bar -->
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:20px;">
-        <input type="text" id="nb-search" placeholder="Search entries..." style="width:200px;padding:8px 11px;font-size:13px;" oninput="renderNotes()">
-        <select id="nb-filter" onchange="renderNotes()" style="padding:8px 11px;font-size:13px;width:auto;">
+        <input type="text" id="nb-search" placeholder="Search entries..." style="width:200px;padding:8px 11px;font-size:12px;" oninput="renderNotes()">
+        <select id="nb-filter" onchange="renderNotes()" style="padding:8px 11px;font-size:12px;width:auto;">
           <option value="">All Types</option>
           <option value="analysis">Analysis</option>
           <option value="review">Trade Review</option>
@@ -720,7 +724,7 @@ try{var __t=localStorage.getItem('tl_theme');if(__t!=='light'&&__t!=='dark'){__t
       <div id="nb-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px;"></div>
       <div id="nb-empty" class="empty-s" style="display:none;">
         <div class="empty-i">✎</div>
-        <div style="font-size:14px;color:var(--text3)">No notebook entries yet — add your first chart analysis!</div>
+        <div style="font-size:12px;color:var(--text3)">No notebook entries yet — add your first chart analysis!</div>
       </div>
     </div>
 
@@ -760,7 +764,7 @@ try{var __t=localStorage.getItem('tl_theme');if(__t!=='light'&&__t!=='dark'){__t
           <div id="daily-pnl-summary" style="font-size:12px;color:var(--text2);display:flex;align-items:center;"></div>
         </div>
         <div class="an-chart-wrap"><canvas id="ch-day"></canvas></div>
-        <div id="an-chart-empty" class="empty-s" style="display:none;"><div class="empty-i">◎</div><div style="font-size:14px;color:var(--text3)">No trades in this range yet — add a trade to see your curve.</div></div>
+        <div id="an-chart-empty" class="empty-s" style="display:none;"><div class="empty-i">◎</div><div style="font-size:12px;color:var(--text3)">No trades in this range yet — add a trade to see your curve.</div></div>
         <div class="daily-table-wrap">
           <table id="daily-pnl-table">
             <thead><tr>
@@ -855,14 +859,14 @@ try{var __t=localStorage.getItem('tl_theme');if(__t!=='light'&&__t!=='dark'){__t
       </div>
       <div class="clock-row">
         <div>
-          <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:4px;">UTC Time</div>
+          <div style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:4px;">UTC Time</div>
           <div class="tm" id="clk-utc">--:--:--</div>
         </div>
         <div style="width:1px;height:36px;background:var(--border)"></div>
         <div>
-          <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:4px;">Local Time</div>
+          <div style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:4px;">Local Time</div>
           <div class="tm" id="clk-loc">--:--:--</div>
-          <div id="clk-loc-tz" style="font-size:10px;color:var(--text3);margin-top:4px;">Local Time</div>
+          <div id="clk-loc-tz" style="font-size:12px;color:var(--text3);margin-top:4px;">Local Time</div>
         </div>
         <div style="margin-left:auto;font-size:12px;color:var(--green);font-weight:500;" id="clk-overlap"></div>
       </div>
@@ -959,11 +963,11 @@ try{var __t=localStorage.getItem('tl_theme');if(__t!=='light'&&__t!=='dark'){__t
       </div>
       <!-- ADD / EDIT FORM -->
       <div class="tc" style="padding:22px;margin-bottom:20px;">
-        <div style="font-size:10px;color:var(--text3);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:14px;">DAILY JOURNAL NOTES</div>
+        <div style="font-size:12px;color:var(--text3);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:14px;">DAILY JOURNAL NOTES</div>
         <div class="rpt-form">
           <div class="rpt-day-nav">
             <button class="btn bg" onclick="rptStepDay(-1)" aria-label="Previous day">← Prev</button>
-            <input type="date" id="rpt-date" style="font-size:13px;" onchange="loadReportDay()">
+            <input type="date" id="rpt-date" style="font-size:12px;" onchange="loadReportDay()">
             <button class="btn bg" onclick="rptStepDay(1)" aria-label="Next day">Next →</button>
           </div>
           <div class="rpt-summary" id="rpt-day-summary"></div>
@@ -979,10 +983,10 @@ try{var __t=localStorage.getItem('tl_theme');if(__t!=='light'&&__t!=='dark'){__t
           <div class="rpt-prompts"><b>Today, ask yourself:</b><br>What went well today? &nbsp;·&nbsp; What would I do differently? &nbsp;·&nbsp; Did I follow my plan?</div>
           <div>
             <label for="rpt-note" style="display:block;margin-bottom:5px;">Note</label>
-            <textarea id="rpt-note" rows="5" style="width:100%;resize:vertical;min-height:110px;font-size:13px;" placeholder="What went well today? What would I do differently? Did I follow my plan? Market reflections, lessons learned, goals for tomorrow, key levels to watch..."></textarea>
+            <textarea id="rpt-note" rows="5" style="width:100%;resize:vertical;min-height:110px;font-size:12px;" placeholder="What went well today? What would I do differently? Did I follow my plan? Market reflections, lessons learned, goals for tomorrow, key levels to watch..."></textarea>
           </div>
           <button class="btn ba rpt-save" id="rpt-save-btn" onclick="saveReport()">SAVE NOTE</button>
-          <div style="font-size:11px;color:var(--text3);">Saving updates the note for the shown date. One note per day.</div>
+          <div style="font-size:12px;color:var(--text3);">Saving updates the note for the shown date. One note per day.</div>
         </div>
       </div>
       <!-- REPORT LIST -->
@@ -1003,7 +1007,7 @@ try{var __t=localStorage.getItem('tl_theme');if(__t!=='light'&&__t!=='dark'){__t
           </table>
         </div>
         <div class="rpt-list" id="rpt-list-cards"></div>
-        <div id="rpt-empty" style="text-align:center;padding:40px;color:var(--text3);font-size:13px;display:none;">No journal entries yet — add your first note above.</div>
+        <div id="rpt-empty" style="text-align:center;padding:40px;color:var(--text3);font-size:12px;display:none;">No journal entries yet — add your first note above.</div>
       </div>
     </div>
 
@@ -1028,7 +1032,7 @@ try{var __t=localStorage.getItem('tl_theme');if(__t!=='light'&&__t!=='dark'){__t
             <button class="btn bg" id="btn-sync" onclick="forcePull()">Force Sync Now</button>
           </div>
           <div id="sync-claim-wrap" style="margin-top:12px;padding:11px 14px;background:rgba(139,145,160,0.06);border-radius:8px;border:1px solid rgba(139,145,160,0.2);">
-            <div id="sync-claim-txt" style="font-size:11px;color:var(--text2);line-height:1.6;">⚠️ <strong style="color:var(--text)">Local only — cloud sync is not set up yet.</strong> Your data is saved only in this browser. Export a JSON backup regularly. Once the site owner sets up Firebase, sign in to sync across devices.</div>
+            <div id="sync-claim-txt" style="font-size:12px;color:var(--text2);line-height:1.6;">⚠️ <strong style="color:var(--text)">Local only — cloud sync is not set up yet.</strong> Your data is saved only in this browser. Export a JSON backup regularly. Once the site owner sets up Firebase, sign in to sync across devices.</div>
           </div>
         </div>
         <div class="div"></div>
@@ -1115,7 +1119,7 @@ try{var __t=localStorage.getItem('tl_theme');if(__t!=='light'&&__t!=='dark'){__t
 <div class="mo" id="notes-mo">
   <div class="modal" style="max-width:500px;">
     <div class="mt" id="nm-sym">Notes</div>
-    <div id="nm-body" style="font-size:14px;color:var(--text2);line-height:1.75;white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow-y:auto;"></div>
+    <div id="nm-body" style="font-size:12px;color:var(--text2);line-height:1.75;white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow-y:auto;"></div>
     <div class="ma"><button class="btn bg" onclick="document.getElementById('notes-mo').classList.remove('open')">Close</button></div>
   </div>
 </div>
@@ -1142,11 +1146,11 @@ try{var __t=localStorage.getItem('tl_theme');if(__t!=='light'&&__t!=='dark'){__t
         <div id="nb-drop-zone" style="border:2px dashed var(--border2);border-radius:var(--rs);padding:24px;text-align:center;cursor:pointer;transition:border-color 0.2s;position:relative;" ondragover="event.preventDefault();this.style.borderColor='var(--accent)'" ondragleave="this.style.borderColor='var(--border2)'" ondrop="handleDrop(event)">
           <div id="nb-img-preview" style="display:none;position:relative;">
             <img id="nb-img" style="max-width:100%;max-height:300px;border-radius:8px;display:block;margin:0 auto;">
-            <button onclick="clearImg()" style="position:absolute;top:6px;right:6px;background:rgba(0,0,0,0.7);border:none;color:#fff;border-radius:50%;width:24px;height:24px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;">✕</button>
+            <button onclick="clearImg()" style="position:absolute;top:6px;right:6px;background:rgba(0,0,0,0.7);border:none;color:#fff;border-radius:50%;width:24px;height:24px;cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;">✕</button>
           </div>
           <div id="nb-drop-prompt">
-            <div style="font-size:28px;opacity:0.3;margin-bottom:8px;">📊</div>
-            <div style="font-size:13px;color:var(--text3);">Drop chart screenshot here, or</div>
+            <div style="font-size:26px;opacity:0.3;margin-bottom:8px;">📊</div>
+            <div style="font-size:12px;color:var(--text3);">Drop chart screenshot here, or</div>
             <button class="btn bg bsm" style="margin-top:10px;" onclick="document.getElementById('nb-img-input').click()">Choose Image</button>
             <input type="file" id="nb-img-input" accept="image/*" style="display:none" onchange="handleImgFile(event)">
           </div>
@@ -1160,11 +1164,11 @@ try{var __t=localStorage.getItem('tl_theme');if(__t!=='light'&&__t!=='dark'){__t
         <label>Recommended Setup — Scalp &amp; Swing</label>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
           <div>
-            <div style="font-size:10px;color:var(--text3);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:5px;">⚡ Scalp Setup</div>
+            <div style="font-size:12px;color:var(--text3);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:5px;">⚡ Scalp Setup</div>
             <textarea id="nb-scalp" rows="3" placeholder="Short-term entry idea, key level, SL/TP for scalp..."></textarea>
           </div>
           <div>
-            <div style="font-size:10px;color:var(--text3);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:5px;">📈 Swing Setup</div>
+            <div style="font-size:12px;color:var(--text3);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:5px;">📈 Swing Setup</div>
             <textarea id="nb-swing" rows="3" placeholder="Swing trade idea, structure, multi-day target, SL/TP..."></textarea>
           </div>
         </div>
@@ -1198,7 +1202,7 @@ try{var __t=localStorage.getItem('tl_theme');if(__t!=='light'&&__t!=='dark'){__t
       <img id="vn-img" style="max-width:100%;border-radius:10px;display:block;">
     </div>
     <div id="vn-links" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;"></div>
-    <div id="vn-body" style="font-size:14px;color:var(--text2);line-height:1.8;white-space:pre-wrap;word-break:break-word;max-height:55vh;overflow-y:auto;"></div>
+    <div id="vn-body" style="font-size:12px;color:var(--text2);line-height:1.8;white-space:pre-wrap;word-break:break-word;max-height:55vh;overflow-y:auto;"></div>
   </div>
 </div>
 
@@ -1207,14 +1211,14 @@ try{var __t=localStorage.getItem('tl_theme');if(__t!=='light'&&__t!=='dark'){__t
   <div class="modal" style="max-width:500px;">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
       <div>
-        <div style="font-size:14px;font-weight:700;color:var(--text);">Edit Notes</div>
+        <div style="font-size:12px;font-weight:700;color:var(--text);">Edit Notes</div>
         <div id="news-note-event" style="font-size:12px;color:var(--text3);margin-top:3px;"></div>
       </div>
       <button class="btn bg bsm" onclick="document.getElementById('news-note-mo').classList.remove('open')">Close</button>
     </div>
     <input type="hidden" id="news-note-id">
-    <label style="font-size:10px;color:var(--text3);letter-spacing:0.07em;text-transform:uppercase;display:block;margin-bottom:6px;">Your Notes</label>
-    <textarea id="news-note-text" rows="8" style="width:100%;font-size:13px;line-height:1.65;" placeholder="Write detailed notes about this event — how it affected the market, your reaction, key price levels, what you would do next time..."></textarea>
+    <label style="font-size:12px;color:var(--text3);letter-spacing:0.07em;text-transform:uppercase;display:block;margin-bottom:6px;">Your Notes</label>
+    <textarea id="news-note-text" rows="8" style="width:100%;font-size:12px;line-height:1.65;" placeholder="Write detailed notes about this event — how it affected the market, your reaction, key price levels, what you would do next time..."></textarea>
     <div style="display:flex;gap:10px;margin-top:16px;justify-content:flex-end;">
       <button class="btn bg" onclick="document.getElementById('news-note-mo').classList.remove('open')">Cancel</button>
       <button class="btn ba" onclick="saveNewsNote()">Save Notes</button>
@@ -1311,6 +1315,9 @@ function lg(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 // On first visit (no saved choice) the device's prefers-color-scheme is used.
 // ══════════════════════════════════════════════════════════════
 function cssVar(n){try{return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}catch(e){return '';}}
+// Charts use the same font as the rest of the app (Chart.js defaults to its
+// own sans stack otherwise). Tick labels stay small for legibility.
+try{if(window.Chart&&Chart.defaults)Chart.defaults.font.family=cssVar('--sans');}catch(e){}
 function currentTheme(){return document.documentElement.getAttribute('data-theme')==='light'?'light':'dark';}
 function updateThemeButtons(){
   const t=currentTheme();
@@ -1353,9 +1360,9 @@ function dataKey(name){
 // SETUP TAB UI
 // ══════════════════════════════════════════════════════════════
 function showAuthTab(t){
-  document.getElementById('auth-tab-login').style.background=t==='login'?'var(--accent)':'var(--bg3)';
+  document.getElementById('auth-tab-login').style.background=t==='login'?'var(--accent-btn)':'var(--bg3)';
   document.getElementById('auth-tab-login').style.color=t==='login'?'#fff':'var(--text2)';
-  document.getElementById('auth-tab-signup').style.background=t==='signup'?'var(--accent)':'var(--bg3)';
+  document.getElementById('auth-tab-signup').style.background=t==='signup'?'var(--accent-btn)':'var(--bg3)';
   document.getElementById('auth-tab-signup').style.color=t==='signup'?'#fff':'var(--text2)';
   document.getElementById('auth-btn-login').style.display=t==='login'?'block':'none';
   document.getElementById('auth-btn-signup').style.display=t==='signup'?'block':'none';
@@ -1366,9 +1373,9 @@ function showAuthTab(t){
 function showTab(t){
   document.getElementById('tab-content-firebase').style.display=t==='firebase'?'block':'none';
   document.getElementById('tab-content-local').style.display=t==='local'?'block':'none';
-  document.getElementById('tab-firebase').style.background=t==='firebase'?'var(--accent)':'var(--bg3)';
+  document.getElementById('tab-firebase').style.background=t==='firebase'?'var(--accent-btn)':'var(--bg3)';
   document.getElementById('tab-firebase').style.color=t==='firebase'?'#fff':'var(--text2)';
-  document.getElementById('tab-local').style.background=t==='local'?'var(--accent)':'var(--bg3)';
+  document.getElementById('tab-local').style.background=t==='local'?'var(--accent-btn)':'var(--bg3)';
   document.getElementById('tab-local').style.color=t==='local'?'#fff':'var(--text2)';
 }
 
@@ -1469,6 +1476,7 @@ function doLocal(){
 }
 
 function goApp(){
+  try{localStorage.removeItem('tl_last_mode');}catch(e){}
   document.getElementById('setup-screen').style.display='none';
   document.getElementById('app').style.display='block';
   init();
@@ -1658,11 +1666,12 @@ function updSyncTxt(){
   if(btnSync){btnSync.disabled=!isCloud;btnSync.style.opacity=isCloud?'1':'0.45';btnSync.title=isCloud?'':'Cloud sync is not set up yet';}
   const btnPull=document.getElementById('btn-pull');
   if(btnPull){btnPull.disabled=!isCloud;btnPull.style.opacity=isCloud?'1':'0.45';btnPull.title=isCloud?'Pull latest from cloud':'Cloud sync is not set up yet';}
-  // Log Out only makes sense with a cloud account; in Local mode it is "back to setup".
+  // Log Out is shown in BOTH modes: Firebase (sign out of the account) and
+  // Local Only (back to the setup screen). It never deletes data — see logOut().
   const navLogout=document.getElementById('nav-logout');
-  if(navLogout) navLogout.style.display=isCloud?'':'none';
+  if(navLogout) navLogout.style.display='';
   const btnLogout=document.getElementById('btn-logout');
-  if(btnLogout) btnLogout.textContent=isCloud?'Log Out':'← Back to setup';
+  if(btnLogout) btnLogout.textContent='Log Out';
 }
 
 async function changePassword(){
@@ -1849,11 +1858,11 @@ function viewNote(id){
   const iw=document.getElementById('vn-img-wrap'), im=document.getElementById('vn-img');
   if(n.img){im.src=n.img;iw.style.display='block';}else{iw.style.display='none';}
   let extraHTML='';
-  if(n.tvLink) extraHTML+=`<div style="margin-bottom:14px;"><div style="font-size:10px;color:var(--text3);letter-spacing:0.07em;text-transform:uppercase;margin-bottom:6px;">Market Predictions &amp; Scenarios</div><div style="font-size:13px;color:var(--text2);line-height:1.65;white-space:pre-wrap;">${n.tvLink}</div></div>`;
+  if(n.tvLink) extraHTML+=`<div style="margin-bottom:14px;"><div style="font-size:12px;color:var(--text3);letter-spacing:0.07em;text-transform:uppercase;margin-bottom:6px;">Market Predictions &amp; Scenarios</div><div style="font-size:12px;color:var(--text2);line-height:1.65;white-space:pre-wrap;">${n.tvLink}</div></div>`;
   if(n.scalp||n.swing){
     extraHTML+=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">`;
-    if(n.scalp) extraHTML+=`<div><div style="font-size:10px;color:var(--text3);letter-spacing:0.07em;text-transform:uppercase;margin-bottom:5px;">⚡ Scalp Setup</div><div style="font-size:13px;color:var(--text2);line-height:1.6;white-space:pre-wrap;">${n.scalp}</div></div>`;
-    if(n.swing) extraHTML+=`<div><div style="font-size:10px;color:var(--text3);letter-spacing:0.07em;text-transform:uppercase;margin-bottom:5px;">📈 Swing Setup</div><div style="font-size:13px;color:var(--text2);line-height:1.6;white-space:pre-wrap;">${n.swing}</div></div>`;
+    if(n.scalp) extraHTML+=`<div><div style="font-size:12px;color:var(--text3);letter-spacing:0.07em;text-transform:uppercase;margin-bottom:5px;">⚡ Scalp Setup</div><div style="font-size:12px;color:var(--text2);line-height:1.6;white-space:pre-wrap;">${n.scalp}</div></div>`;
+    if(n.swing) extraHTML+=`<div><div style="font-size:12px;color:var(--text3);letter-spacing:0.07em;text-transform:uppercase;margin-bottom:5px;">📈 Swing Setup</div><div style="font-size:12px;color:var(--text2);line-height:1.6;white-space:pre-wrap;">${n.swing}</div></div>`;
     extraHTML+=`</div>`;
   }
   document.getElementById('vn-links').innerHTML=extraHTML;
@@ -2174,20 +2183,20 @@ function renderTrades(){
   em.style.display='none';
   tb.innerHTML=f.map(t=>{
     const hn=t.notes&&t.notes.trim().length>0;
-    const np=hn?`<span style="cursor:pointer;color:var(--accent);font-size:11px;" onclick="viewNotes('${t.id}')">[view]</span>`:`<span style="color:var(--text3);font-size:11px">—</span>`;
+    const np=hn?`<span style="cursor:pointer;color:var(--accent);font-size:12px;" onclick="viewNotes('${t.id}')">[view]</span>`:`<span style="color:var(--text3);font-size:12px">—</span>`;
     return`<tr>
       <td class="tm" style="color:var(--text2);white-space:nowrap">${t.date}</td>
       <td style="font-weight:600;white-space:nowrap">${t.symbol}</td>
       <td><span class="badge ${t.side==='Long'?'bl':'bs'}">${t.side.toUpperCase()}</span></td>
-      <td style="font-size:11px;color:var(--text2)">${t.session||'—'}</td>
+      <td style="font-size:12px;color:var(--text2)">${t.session||'—'}</td>
       <td class="tm">${t.entry!=null?'$'+t.entry:'—'}</td>
       <td class="tm">${t.exit!=null?'$'+t.exit:'—'}</td>
       <td class="tm">${t.qty!=null?t.qty:'—'}</td>
       <td class="${tradePnl(t)==null?'':tradePnl(t)>=0?'pp':'pn'}">${tradePnl(t)==null?'<span style="color:var(--text3)">Open</span>':fmt(tradePnl(t),true)}</td>
       <td class="tm">${(()=>{const rr=tradeR(t);return rr==null?'—':rr.toFixed(2)+'R';})()}</td>
       <td><span class="badge ${tradePnl(t)==null?'bbe':tradePnl(t)>0?'bw':tradePnl(t)<0?'blo':'bbe'}">${tradePnl(t)==null?'OPEN':tradePnl(t)>0?'WIN':tradePnl(t)<0?'LOSS':'BE'}</span></td>
-      <td style="font-size:11px;color:var(--text2)">${t.strategy||'—'}</td>
-      <td style="font-size:11px;white-space:nowrap">${t.discipline?`<span style="color:${['Clean Setup','Followed Rules'].includes(t.discipline)?'var(--green)':['Partially Followed Rules','Impulsive'].includes(t.discipline)?'var(--gold)':'var(--red)'};font-size:11px">${t.discipline}</span>`:'<span style="color:var(--text3)">—</span>'}</td>
+      <td style="font-size:12px;color:var(--text2)">${t.strategy||'—'}</td>
+      <td style="font-size:12px;white-space:nowrap">${t.discipline?`<span style="color:${['Clean Setup','Followed Rules'].includes(t.discipline)?'var(--green)':['Partially Followed Rules','Impulsive'].includes(t.discipline)?'var(--gold)':'var(--red)'};font-size:12px">${t.discipline}</span>`:'<span style="color:var(--text3)">—</span>'}</td>
       <td>${np}</td>
       <td><div style="display:flex;gap:4px;white-space:nowrap"><button class="btn bg bsm" onclick="openModal('${t.id}')">Edit</button><button class="btn bd bsm" onclick="delTrade('${t.id}')">Del</button></div></td>
     </tr>`;
@@ -2329,8 +2338,8 @@ function renderAnalysis(){
     const goodCount=DISC_GOOD.reduce((s,k)=>s+(discCounts[k]||0),0),partCount=DISC_PARTIAL.reduce((s,k)=>s+(discCounts[k]||0),0);
     const score=Math.round((goodCount*100+partCount*50)/total);
     const scoreColor=score>=75?'var(--green)':score>=50?'var(--gold)':'var(--red)';
-    let html=`<div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;width:100%;"><div style="font-size:36px;font-weight:700;color:${scoreColor}">${score}%</div><div><div style="font-size:13px;font-weight:600;">Overall Discipline Score</div><div style="font-size:11px;color:var(--text3);margin-top:2px;">Based on ${total} trades</div></div><div style="flex:1;background:var(--bg3);border-radius:6px;height:10px;margin-left:10px;overflow:hidden;"><div style="width:${score}%;height:100%;background:${scoreColor};border-radius:6px;"></div></div></div><div style="display:flex;gap:8px;flex-wrap:wrap;width:100%;">`;
-    [...DISC_GOOD,...DISC_PARTIAL,...DISC_BAD].forEach(d=>{const cnt=discCounts[d]||0;if(!cnt)return;const pct=Math.round(cnt/total*100),col=DISC_GOOD.includes(d)?'var(--green)':DISC_PARTIAL.includes(d)?'var(--gold)':'var(--red)';html+=`<div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 14px;min-width:140px;"><div style="font-size:11px;color:var(--text2);margin-bottom:4px;">${d}</div><div style="font-size:20px;font-weight:700;color:${col}">${pct}%</div><div style="font-size:11px;color:var(--text3)">${cnt} trade${cnt!==1?'s':''}</div></div>`;});
+    let html=`<div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;width:100%;"><div style="font-size:15px;font-weight:700;color:${scoreColor}">${score}%</div><div><div style="font-size:12px;font-weight:600;">Overall Discipline Score</div><div style="font-size:12px;color:var(--text3);margin-top:2px;">Based on ${total} trades</div></div><div style="flex:1;background:var(--bg3);border-radius:6px;height:10px;margin-left:10px;overflow:hidden;"><div style="width:${score}%;height:100%;background:${scoreColor};border-radius:6px;"></div></div></div><div style="display:flex;gap:8px;flex-wrap:wrap;width:100%;">`;
+    [...DISC_GOOD,...DISC_PARTIAL,...DISC_BAD].forEach(d=>{const cnt=discCounts[d]||0;if(!cnt)return;const pct=Math.round(cnt/total*100),col=DISC_GOOD.includes(d)?'var(--green)':DISC_PARTIAL.includes(d)?'var(--gold)':'var(--red)';html+=`<div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 14px;min-width:140px;"><div style="font-size:12px;color:var(--text2);margin-bottom:4px;">${d}</div><div style="font-size:12px;font-weight:700;color:${col}">${pct}%</div><div style="font-size:12px;color:var(--text3)">${cnt} trade${cnt!==1?'s':''}</div></div>`;});
     html+='</div>';
     discWrap.innerHTML=html;
   }
@@ -2465,31 +2474,31 @@ function renderNews(){
   }
   if(!filtered.length){
     tbody.innerHTML='<tr><td colspan="8" style="padding:20px 12px;color:var(--text3);">'+(news.length?'No events match this filter.':'No events — add below.')+'</td></tr>';
-    if(cards) cards.innerHTML='<div style="padding:20px 16px;color:var(--text3);font-size:13px;">'+(news.length?'No events match this filter.':'No events — add your first event below.')+'</div>';
+    if(cards) cards.innerHTML='<div style="padding:20px 16px;color:var(--text3);font-size:12px;">'+(news.length?'No events match this filter.':'No events — add your first event below.')+'</div>';
     return;
   }
   const ic={HIGH:'ih',MED:'im',LOW:'il'};
   const ccyColor={USD:cssVar('--blue'),EUR:cssVar('--accent'),GBP:cssVar('--gold'),HKD:cssVar('--green'),JPY:cssVar('--green'),AUD:cssVar('--gold'),CAD:cssVar('--red'),CHF:cssVar('--text3'),NZD:cssVar('--green'),CNY:cssVar('--red'),SGD:cssVar('--blue'),XAU:cssVar('--gold')};
   tbody.innerHTML=filtered.map(n=>{
     const past=newsEventDt(n)<=now, isNext=nextUp&&n.id===nextUp.id;
-    const cc=n.currency&&ccyColor[n.currency]?`<span style="font-size:11px;font-weight:700;color:${ccyColor[n.currency]}">${escHtml(n.currency)}</span>`:'<span style="color:var(--text3)">—</span>';
-    const bs=`<span style="font-size:11px;font-weight:700;color:${biasColor(n.bias)}">${escHtml(biasText(n.bias))}</span>`;
+    const cc=n.currency&&ccyColor[n.currency]?`<span style="font-size:12px;font-weight:700;color:${ccyColor[n.currency]}">${escHtml(n.currency)}</span>`:'<span style="color:var(--text3)">—</span>';
+    const bs=`<span style="font-size:12px;font-weight:700;color:${biasColor(n.bias)}">${escHtml(biasText(n.bias))}</span>`;
     return`<tr class="${isNext?'next-up':''}" style="${past?'opacity:0.55;':''}">
-      <td class="col-date" style="font-size:11px;color:var(--text2)">${escHtml(n.date||'—')}</td>
-      <td class="col-time" style="font-size:11px;color:var(--text2)">${escHtml(n.time||'—')}</td>
+      <td class="col-date" style="font-size:12px;color:var(--text2)">${escHtml(n.date||'—')}</td>
+      <td class="col-time" style="font-size:12px;color:var(--text2)">${escHtml(n.time||'—')}</td>
       <td class="col-ccy">${cc}</td>
-      <td style="font-weight:500;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(n.event)}${isNext?' <span style="font-size:10px;font-weight:700;color:var(--accent);">· NEXT UP</span>':''}</td>
+      <td style="font-weight:500;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(n.event)}${isNext?' <span style="font-size:12px;font-weight:700;color:var(--accent);">· NEXT UP</span>':''}</td>
       <td class="col-imp"><span class="${ic[n.impact]||'il'}"><span class="imp-dot" style="background:${impactDot(n.impact)}"></span>${impactLabel(n.impact)}</span></td>
       <td class="col-bias">${bs}</td>
-      <td class="col-nnotes" style="font-size:11px;color:var(--text2);">
+      <td class="col-nnotes" style="font-size:12px;color:var(--text2);">
         <div style="display:flex;align-items:center;gap:5px;">
           <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:120px;" title="${escHtml(n.newsNotes||'')}">${escHtml(n.newsNotes||'—')}</span>
-          <button onclick="expandNote('${n.id}')" style="background:transparent;border:1px solid var(--border2);color:var(--accent);border-radius:4px;padding:1px 5px;font-size:10px;cursor:pointer;white-space:nowrap;flex-shrink:0;">✎</button>
+          <button onclick="expandNote('${n.id}')" style="background:transparent;border:1px solid var(--border2);color:var(--accent);border-radius:4px;padding:1px 5px;font-size:12px;cursor:pointer;white-space:nowrap;flex-shrink:0;">✎</button>
         </div>
       </td>
       <td class="col-del" style="white-space:nowrap;">
-        <button class="btn bg bsm" onclick="editNews('${n.id}')" style="padding:3px 7px;font-size:10px;margin-right:3px;">Edit</button>
-        <button class="btn bd bsm" onclick="delNews('${n.id}')" style="padding:3px 7px;font-size:11px;">✕</button>
+        <button class="btn bg bsm" onclick="editNews('${n.id}')" style="padding:3px 7px;font-size:12px;margin-right:3px;">Edit</button>
+        <button class="btn bd bsm" onclick="delNews('${n.id}')" style="padding:3px 7px;font-size:12px;">✕</button>
       </td>
     </tr>`;
   }).join('');
@@ -2497,8 +2506,8 @@ function renderNews(){
     const past=newsEventDt(n)<=now, isNext=nextUp&&n.id===nextUp.id;
     return `<div class="news-card${past?' past':''}${isNext?' next-up':''}">
       <div class="news-card-head">
-        <div class="news-card-name">${escHtml(n.event)}${isNext?' <span style="font-size:10px;font-weight:700;color:var(--accent);">· NEXT UP</span>':''}</div>
-        <span style="font-size:11px;font-weight:700;white-space:nowrap;"><span class="imp-dot" style="background:${impactDot(n.impact)}"></span>${impactLabel(n.impact)}</span>
+        <div class="news-card-name">${escHtml(n.event)}${isNext?' <span style="font-size:12px;font-weight:700;color:var(--accent);">· NEXT UP</span>':''}</div>
+        <span style="font-size:12px;font-weight:700;white-space:nowrap;"><span class="imp-dot" style="background:${impactDot(n.impact)}"></span>${impactLabel(n.impact)}</span>
       </div>
       <div class="news-card-meta">${fmtShortDate(n.date)} · ${escHtml(n.time||'—')} local · ${escHtml(n.currency||'—')}${n.bias?' · <span style="color:'+biasColor(n.bias)+';font-weight:700;">'+escHtml(biasText(n.bias))+'</span>':''}</div>
       ${n.newsNotes?`<div class="news-card-note">${escHtml(n.newsNotes)}</div>`:''}
@@ -2532,8 +2541,8 @@ function renderDaySummary(){
   const date=document.getElementById('rpt-date').value;if(!date){el2.innerHTML='';return;}
   const s=daySummary(date);
   const mood=(reports.find(r=>r.date===date)||{}).mood||'';
-  if(!s.count){el2.innerHTML=`<div class="rpt-sum-card" style="flex-basis:100%;"><div class="rpt-sum-lbl">This day</div><div class="rpt-sum-val" style="font-size:14px;">No trades on this day</div></div>`;return;}
-  el2.innerHTML=`<div class="rpt-sum-card"><div class="rpt-sum-lbl">Trades</div><div class="rpt-sum-val">${s.count}</div></div><div class="rpt-sum-card"><div class="rpt-sum-lbl">Net P&amp;L</div><div class="rpt-sum-val" style="color:${s.pnl>=0?'var(--green)':'var(--red)'}">${fmt(s.pnl,true)}</div></div><div class="rpt-sum-card"><div class="rpt-sum-lbl">Wins / Losses</div><div class="rpt-sum-val">${s.wins}W / ${s.losses}L</div></div><div class="rpt-sum-card"><div class="rpt-sum-lbl">Win Rate</div><div class="rpt-sum-val">${s.wr}%</div></div><div class="rpt-sum-card"><div class="rpt-sum-lbl">Mood</div><div class="rpt-sum-val" style="font-size:14px;">${escHtml(mood||s.emotion||'—')}</div></div>`;
+  if(!s.count){el2.innerHTML=`<div class="rpt-sum-card" style="flex-basis:100%;"><div class="rpt-sum-lbl">This day</div><div class="rpt-sum-val" style="font-size:12px;">No trades on this day</div></div>`;return;}
+  el2.innerHTML=`<div class="rpt-sum-card"><div class="rpt-sum-lbl">Trades</div><div class="rpt-sum-val">${s.count}</div></div><div class="rpt-sum-card"><div class="rpt-sum-lbl">Net P&amp;L</div><div class="rpt-sum-val" style="color:${s.pnl>=0?'var(--green)':'var(--red)'}">${fmt(s.pnl,true)}</div></div><div class="rpt-sum-card"><div class="rpt-sum-lbl">Wins / Losses</div><div class="rpt-sum-val">${s.wins}W / ${s.losses}L</div></div><div class="rpt-sum-card"><div class="rpt-sum-lbl">Win Rate</div><div class="rpt-sum-val">${s.wr}%</div></div><div class="rpt-sum-card"><div class="rpt-sum-lbl">Mood</div><div class="rpt-sum-val" style="font-size:12px;">${escHtml(mood||s.emotion||'—')}</div></div>`;
 }
 function loadReportDay(){
   const date=document.getElementById('rpt-date').value;if(!date)return;
@@ -2578,8 +2587,8 @@ function renderReports(){
   const cards=document.getElementById('rpt-list-cards');
   if(!reports.length){tbody.innerHTML='';if(cards)cards.innerHTML='';empty.style.display='block';return;}
   empty.style.display='none';
-  tbody.innerHTML=reports.map(r=>{const s=daySummary(r.date);return `<tr><td style="font-size:12px;font-weight:500;white-space:nowrap;color:var(--text2)">${fmtDisplayDate(r.date)}</td><td>${dayBadge(r.date)}</td><td style="font-size:12px;color:var(--text2)">${escHtml(r.mood||'—')}</td><td style="text-align:right;font-family:var(--mono);font-size:12px;color:${s.count?(s.pnl>=0?'var(--green)':'var(--red)'):'var(--text3)'}">${s.count?fmt(s.pnl,true):'—'}</td><td style="font-size:12px;line-height:1.65;white-space:pre-wrap;word-break:break-word;">${escHtml(r.note)}</td><td style="text-align:right;white-space:nowrap;"><button class="btn bg bsm" onclick="editReport('${r.id}')" style="margin-right:4px;">EDIT</button><button class="btn bd bsm" onclick="delReport('${r.id}')">✕</button></td></tr>`;}).join('');
-  if(cards) cards.innerHTML=reports.map(r=>{const s=daySummary(r.date);return `<div class="rpt-card"><div class="rpt-card-head"><div><div style="font-size:13px;font-weight:600;">${fmtDisplayDate(r.date)}</div><div style="margin-top:4px;">${dayBadge(r.date)}</div></div><div style="text-align:right;"><div style="font-size:11px;color:var(--text3);">Day P&amp;L</div><div style="font-family:var(--mono);font-size:14px;font-weight:700;color:${s.count?(s.pnl>=0?'var(--green)':'var(--red)'):'var(--text3)'}">${s.count?fmt(s.pnl,true):'No trades'}</div><div style="font-size:11px;color:var(--text3);margin-top:2px;">${s.count?s.count+' trade'+(s.count!==1?'s':'')+' · '+s.wins+'W / '+s.losses+'L':''}${r.mood?' · Mood: '+escHtml(r.mood):''}</div></div></div><div class="rpt-card-note">${escHtml(r.note)}</div><div class="rpt-card-actions"><button class="btn bg bsm" onclick="editReport('${r.id}')">Edit</button><button class="btn bd bsm" onclick="delReport('${r.id}')">Delete</button></div></div>`;}).join('');
+  tbody.innerHTML=reports.map(r=>{const s=daySummary(r.date);return `<tr><td style="font-size:12px;font-weight:500;white-space:nowrap;color:var(--text2)">${fmtDisplayDate(r.date)}</td><td>${dayBadge(r.date)}</td><td style="font-size:12px;color:var(--text2)">${escHtml(r.mood||'—')}</td><td style="text-align:right;font-family:var(--sans);font-size:12px;color:${s.count?(s.pnl>=0?'var(--green)':'var(--red)'):'var(--text3)'}">${s.count?fmt(s.pnl,true):'—'}</td><td style="font-size:12px;line-height:1.65;white-space:pre-wrap;word-break:break-word;">${escHtml(r.note)}</td><td style="text-align:right;white-space:nowrap;"><button class="btn bg bsm" onclick="editReport('${r.id}')" style="margin-right:4px;">EDIT</button><button class="btn bd bsm" onclick="delReport('${r.id}')">✕</button></td></tr>`;}).join('');
+  if(cards) cards.innerHTML=reports.map(r=>{const s=daySummary(r.date);return `<div class="rpt-card"><div class="rpt-card-head"><div><div style="font-size:12px;font-weight:600;">${fmtDisplayDate(r.date)}</div><div style="margin-top:4px;">${dayBadge(r.date)}</div></div><div style="text-align:right;"><div style="font-size:12px;color:var(--text3);">Day P&amp;L</div><div style="font-family:var(--sans);font-size:12px;font-weight:700;color:${s.count?(s.pnl>=0?'var(--green)':'var(--red)'):'var(--text3)'}">${s.count?fmt(s.pnl,true):'No trades'}</div><div style="font-size:12px;color:var(--text3);margin-top:2px;">${s.count?s.count+' trade'+(s.count!==1?'s':'')+' · '+s.wins+'W / '+s.losses+'L':''}${r.mood?' · Mood: '+escHtml(r.mood):''}</div></div></div><div class="rpt-card-note">${escHtml(r.note)}</div><div class="rpt-card-actions"><button class="btn bg bsm" onclick="editReport('${r.id}')">Edit</button><button class="btn bd bsm" onclick="delReport('${r.id}')">Delete</button></div></div>`;}).join('');
 }
 
 // ══════════════════════════════════════════════════════════════
@@ -2619,12 +2628,13 @@ function importData(e){
   };r.readAsText(f);
 }
 function logOut(){
-  const _mode=lg('tl_mode');
-  const _msg=_mode==='firebase'
-    ? 'Log out? Your saved trades, notes, and reports stay safely in the cloud — you\'ll just need to log back in next time.'
-    : 'Go back to setup? Your data stays saved in this browser — nothing is deleted.';
-  if(!confirm(_msg))return;
+  // Logging out never deletes data: it only forgets the mode, signs out of
+  // Firebase if signed in, and returns to the setup screen. Local data stays
+  // in localStorage, cloud data stays in Firestore, and theme (tl_theme) and
+  // date range (tl_range / tl_custom) are untouched. No confirmation: logging
+  // out is not destructive, and the data is still there when you sign back in.
   const mode=lg('tl_mode');
+  ls('tl_last_mode',mode||'local');
   ls('tl_mode','');
   if(mode==='firebase' && typeof firebase!=='undefined' && firebase.apps && firebase.apps.length){
     firebase.auth().signOut().finally(()=>location.reload());
@@ -2680,6 +2690,10 @@ window.onload=()=>{
   // Firebase is configured — the setup screen can honestly promise sync.
   const setupSub=document.getElementById('setup-sub');
   if(setupSub) setupSub.textContent='Real-time sync across all devices — desktop, mobile, any browser. Powered by Firebase.';
+  // If the user just logged out, reopen the setup screen on the tab they were
+  // using (Firebase sign-in or Local Only) so the mode is clear.
+  const lastMode=lg('tl_last_mode');
+  if(lastMode==='local'||lastMode==='firebase') showTab(lastMode);
 
   firebase.auth().onAuthStateChanged(user=>{
     if(user){
