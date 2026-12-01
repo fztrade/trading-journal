@@ -293,7 +293,7 @@
   .nh{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
   .nh-title{font-size:12px;font-weight:600;}
   .nh-hint{font-size:12px;color:var(--text3);}
-  .news-table{width:100%;min-width:820px;max-width:968px;border-collapse:collapse;table-layout:fixed;}
+  .news-table{width:100%;min-width:820px;border-collapse:collapse;table-layout:fixed;}
   .news-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
   .news-list{display:none;}
   .news-card{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin:12px;min-width:0;}
@@ -312,16 +312,19 @@
   .day-pill.active{background:var(--accent-btn);border-color:var(--accent-btn);color:#fff;}
   .n-err{color:var(--red);font-size:12px;display:none;margin-bottom:10px;}
   .news-table th{font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:0.07em;padding:9px 8px;text-align:left;border-bottom:1px solid var(--border);background:var(--bg3);white-space:nowrap;line-height:1.4;}
-  .news-table td{padding:11px 12px;font-size:12px;border-bottom:1px solid var(--line);vertical-align:middle;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .news-table td{padding:11px 8px;font-size:12px;border-bottom:1px solid var(--line);vertical-align:middle;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .news-table tr:last-child td{border-bottom:none;}
   .news-table tr:hover td{background:var(--hover);}
   /* Calendar column widths are sized so each header label fits on one line (no mid-word wrap) and each body value fits without truncation.
-     DATE/TIME/CURRENCY keep their widths (the TIME→CURRENCY header gap Faz likes is unchanged); CURRENCY is 12px wider so the
-     CURRENCY→EVENT gap is roomier. EVENT is capped at 220px so it no longer swallows all extra width on wide screens (that was the
-     huge empty gap before IMPACT). IMPACT is 96px so "● High"/"● Medium"/"● Low" fit on one line. The actions column is 132px so
-     Edit + Delete fit side by side. Column widths sum to 968px = the table max-width. */
-  .col-date{width:96px;}.col-time{width:118px;}.col-ccy{width:96px;}.col-event{width:220px;}.col-imp{width:96px;}.col-prev{width:72px;}.col-act{width:72px;}.col-bias{width:90px;}.col-nnotes{min-width:120px;}.col-del{width:132px;text-align:center;}
-  .news-table th.col-event,.news-table td.col-event{padding-left:16px;}
+     The table spans the full card width (no max-width): the old 968px cap left a wide white strip to the right of the table on a laptop
+     screen, so Edit/Delete stopped ~260px short of the card's right edge and looked stranded mid-card instead of at the end. NOTES is
+     the only column with no width, so in the fixed layout it absorbs all extra width — it is the wide, readable column, and the actions
+     land at the far right end. DATE/TIME/CURRENCY keep their widths (the TIME→CURRENCY header gap Faz likes is unchanged). EVENT is
+     180px (was 220px) so IMPACT sits closer to the event name; "Consumer Price Index" still fits. IMPACT is 96px so "● High"/
+     "● Medium"/"● Low" fit on one line. The actions column is 132px so Edit + Delete fit side by side. Horizontal cell padding is
+     8px on every cell (th and td alike, no special-case padding), so header labels and body values line up and the gaps between
+     columns are even. */
+  .col-date{width:96px;}.col-time{width:118px;}.col-ccy{width:96px;}.col-event{width:180px;}.col-imp{width:96px;}.col-prev{width:72px;}.col-act{width:72px;}.col-bias{width:90px;}.col-nnotes{min-width:120px;}.col-del{width:132px;text-align:center;}
   .ih{color:var(--red);font-weight:700;font-size:12px;letter-spacing:0.06em;}
   .im{color:var(--gold);font-weight:700;font-size:12px;letter-spacing:0.06em;}
   .il{color:var(--text3);font-weight:700;font-size:12px;letter-spacing:0.06em;}
@@ -2510,7 +2513,7 @@ function renderNews(){
       <td class="col-bias">${bs}</td>
       <td class="col-nnotes" style="font-size:12px;color:var(--text2);">
         <div style="display:flex;align-items:center;gap:5px;">
-          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:120px;" title="${escHtml(n.newsNotes||'')}">${escHtml(n.newsNotes||'—')}</span>
+          <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${escHtml(n.newsNotes||'')}">${escHtml(n.newsNotes||'—')}</span>
           <button onclick="expandNote('${n.id}')" style="background:transparent;border:1px solid var(--border2);color:var(--accent);border-radius:4px;padding:1px 5px;font-size:12px;cursor:pointer;white-space:nowrap;flex-shrink:0;">✎</button>
         </div>
       </td>
