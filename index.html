@@ -293,7 +293,7 @@
   .nh{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
   .nh-title{font-size:12px;font-weight:600;}
   .nh-hint{font-size:12px;color:var(--text3);}
-  .news-table{width:100%;min-width:820px;border-collapse:collapse;table-layout:fixed;}
+  .news-table{width:100%;min-width:820px;max-width:968px;border-collapse:collapse;table-layout:fixed;}
   .news-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
   .news-list{display:none;}
   .news-card{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin:12px;min-width:0;}
@@ -315,8 +315,13 @@
   .news-table td{padding:11px 12px;font-size:12px;border-bottom:1px solid var(--line);vertical-align:middle;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .news-table tr:last-child td{border-bottom:none;}
   .news-table tr:hover td{background:var(--hover);}
-  /* Calendar column widths are sized so each header label fits on one line (no mid-word wrap) and each body value fits without truncation. */
-  .col-date{width:96px;}.col-time{width:118px;}.col-ccy{width:84px;}.col-imp{width:68px;}.col-prev{width:72px;}.col-act{width:72px;}.col-bias{width:90px;}.col-nnotes{min-width:120px;}.col-del{width:40px;text-align:center;}
+  /* Calendar column widths are sized so each header label fits on one line (no mid-word wrap) and each body value fits without truncation.
+     DATE/TIME/CURRENCY keep their widths (the TIME→CURRENCY header gap Faz likes is unchanged); CURRENCY is 12px wider so the
+     CURRENCY→EVENT gap is roomier. EVENT is capped at 220px so it no longer swallows all extra width on wide screens (that was the
+     huge empty gap before IMPACT). IMPACT is 96px so "● High"/"● Medium"/"● Low" fit on one line. The actions column is 132px so
+     Edit + Delete fit side by side. Column widths sum to 968px = the table max-width. */
+  .col-date{width:96px;}.col-time{width:118px;}.col-ccy{width:96px;}.col-event{width:220px;}.col-imp{width:96px;}.col-prev{width:72px;}.col-act{width:72px;}.col-bias{width:90px;}.col-nnotes{min-width:120px;}.col-del{width:132px;text-align:center;}
+  .news-table th.col-event,.news-table td.col-event{padding-left:16px;}
   .ih{color:var(--red);font-weight:700;font-size:12px;letter-spacing:0.06em;}
   .im{color:var(--gold);font-weight:700;font-size:12px;letter-spacing:0.06em;}
   .il{color:var(--text3);font-weight:700;font-size:12px;letter-spacing:0.06em;}
@@ -896,11 +901,11 @@ try{var __t=localStorage.getItem('tl_theme');if(__t!=='light'&&__t!=='dark'){__t
                 <th class="col-date">Date</th>
                 <th class="col-time">Time (Local)</th>
                 <th class="col-ccy">Currency</th>
-                <th>Event</th>
+                <th class="col-event">Event</th>
                 <th class="col-imp">Impact</th>
                 <th class="col-bias">Bias</th>
                 <th class="col-nnotes">Notes</th>
-                <th class="col-del" style="width:70px;"></th>
+                <th class="col-del" style="width:132px;"></th>
               </tr>
             </thead>
             <tbody id="n-list"><tr><td colspan="8" style="padding:20px 12px;color:var(--text3);font-size:12px;">No events yet — add your first event below.</td></tr></tbody>
@@ -2500,7 +2505,7 @@ function renderNews(){
       <td class="col-date" style="font-size:12px;color:var(--text2)">${escHtml(n.date||'—')}</td>
       <td class="col-time" style="font-size:12px;color:var(--text2)">${escHtml(n.time||'—')}</td>
       <td class="col-ccy">${cc}</td>
-      <td style="font-weight:500;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(n.event)}${isNext?' <span style="font-size:12px;font-weight:700;color:var(--accent);">· NEXT UP</span>':''}</td>
+      <td class="col-event" style="font-weight:500;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(n.event)}${isNext?' <span style="font-size:12px;font-weight:700;color:var(--accent);">· NEXT UP</span>':''}</td>
       <td class="col-imp"><span class="${ic[n.impact]||'il'}"><span class="imp-dot" style="background:${impactDot(n.impact)}"></span>${impactLabel(n.impact)}</span></td>
       <td class="col-bias">${bs}</td>
       <td class="col-nnotes" style="font-size:12px;color:var(--text2);">
@@ -2511,7 +2516,7 @@ function renderNews(){
       </td>
       <td class="col-del" style="white-space:nowrap;">
         <button class="btn bg bsm" onclick="editNews('${n.id}')" style="padding:3px 7px;font-size:12px;margin-right:3px;">Edit</button>
-        <button class="btn bd bsm" onclick="delNews('${n.id}')" style="padding:3px 7px;font-size:12px;">✕</button>
+        <button class="btn bd bsm" onclick="delNews('${n.id}')" style="padding:3px 7px;font-size:12px;">Delete</button>
       </td>
     </tr>`;
   }).join('');
