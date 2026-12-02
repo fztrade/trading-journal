@@ -1561,10 +1561,14 @@ async function doGoogleSignIn(){
     try{
       cred=await firebase.auth().signInWithPopup(provider);
     }catch(e){
-      if(e.code==='auth/popup-blocked'||e.code==='auth/cancelled-popup-request'){
+      if(e.code==='auth/popup-blocked'||e.code==='auth/cancelled-popup-request'||e.code==='auth/internal-error'){
+        // Popup failed (blocked, closed, or the hidden sign-in frame could not
+        // start — the last one shows as auth/internal-error). Fall back to a
+        // full-page redirect, which does not use the popup or its frame.
         // Page navigates away to Google and comes back; the redirect result
         // is handled on load. If the redirect itself fails, its error is
         // shown there.
+        btn.textContent='Opening Google sign-in...';
         await firebase.auth().signInWithRedirect(provider);
         return;
       }
