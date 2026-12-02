@@ -64,6 +64,13 @@
   .setup-in:focus{border-color:var(--accent);}
   .btn-pri{width:100%;background:var(--accent-btn);color:#fff;border:none;border-radius:var(--rs);font-family:var(--sans);font-size:12px;font-weight:600;padding:13px;cursor:pointer;transition:opacity 0.2s;}
   .btn-pri:hover{opacity:0.85;}
+  /* Google sign-in: white button with the Google "G", same size/shape as other buttons; dark text on white is high-contrast in both themes. */
+  .btn-google{width:100%;background:#fff;color:#1f1f1f;border:1px solid var(--border2);border-radius:var(--rs);font-family:var(--sans);font-size:12px;font-weight:600;padding:11px 13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:opacity 0.2s;}
+  .btn-google:hover{opacity:0.9;}
+  .btn-google:disabled{opacity:0.6;cursor:default;}
+  .btn-google .g-ic{width:18px;height:18px;flex-shrink:0;}
+  .auth-divider{display:flex;align-items:center;gap:10px;margin:16px 0;color:var(--text3);font-size:12px;}
+  .auth-divider span{flex:1;height:1px;background:var(--border2);}
   .btn-skip{background:transparent;color:var(--text2);border:1px solid var(--border2);margin-top:10px;}
 
   /* LAYOUT */
@@ -535,6 +542,10 @@ try{var __t=localStorage.getItem('tl_theme');if(__t!=='light'&&__t!=='dark'){__t
           <button id="auth-tab-signup" onclick="showAuthTab('signup')" style="flex:1;padding:9px;background:var(--bg3);color:var(--text2);border:none;cursor:pointer;font-size:12px;">Sign Up</button>
         </div>
 
+        <!-- GOOGLE SIGN-IN: one button for both sign-up and log-in -->
+        <button class="btn-google" id="btn-google" onclick="doGoogleSignIn()"><svg class="g-ic" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303C33.654 32.657 29.223 36 24 36c-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/><path fill="#FF3D00" d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/><path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238C29.211 35.091 26.715 36 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/><path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303c-.792 2.237-2.231 4.166-4.087 5.571.001-.001.002-.001.003-.002l6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/></svg>Continue with Google</button>
+        <div class="auth-divider"><span></span>or continue with email<span></span></div>
+
         <div class="setup-lbl">Email</div>
         <input class="setup-in" type="email" id="auth-email" placeholder="you@example.com" autocomplete="email">
         <div class="setup-lbl">Password</div>
@@ -542,8 +553,13 @@ try{var __t=localStorage.getItem('tl_theme');if(__t!=='light'&&__t!=='dark'){__t
 
         <div id="fb-error" style="display:none;color:var(--red);font-size:12px;margin-bottom:10px;padding:8px 12px;background:var(--red2);border-radius:6px;"></div>
 
+        <div id="fb-info" style="display:none;font-size:12px;line-height:1.6;margin-bottom:10px;padding:10px 12px;background:var(--bg3);border:1px solid var(--border2);border-radius:6px;color:var(--text);"></div>
+
+        <div id="link-prompt" style="display:none;font-size:12px;line-height:1.6;margin-bottom:10px;padding:10px 12px;background:var(--bg3);border:1px solid var(--border2);border-radius:6px;color:var(--text);"></div>
+
         <button class="btn-pri" onclick="doLogIn()" id="auth-btn-login">Log In →</button>
         <button class="btn-pri" onclick="doSignUp()" id="auth-btn-signup" style="display:none;">Create Account →</button>
+        <button class="btn-pri" onclick="doLinkGoogle()" id="btn-link-google" style="display:none;">Link Google account</button>
         <div style="text-align:center;margin-top:10px;">
           <a href="#" onclick="doForgotPassword();return false;" style="font-size:12px;color:var(--text2);text-decoration:underline;">Forgot password?</a>
         </div>
@@ -1253,6 +1269,7 @@ let trades=[], news=[], notes=[], reports=[], editId=null, noteEditId=null, repo
 let calY=new Date().getFullYear(), calM=new Date().getMonth();
 let dashRange='month', dashSearchQ='', customRange=null, customPrevRange='month';
 let db=null, journalId='', fbListeners=[], currentUser=null;
+let pendingGoogleCredential=null, linkingGoogle=false;
 
 // ══════════════════════════════════════════════════════════════
 // FIREBASE CONFIG — PUBLISHER SETUP (do this once, before publishing)
@@ -1376,6 +1393,11 @@ function dataKey(name){
 // ══════════════════════════════════════════════════════════════
 // SETUP TAB UI
 // ══════════════════════════════════════════════════════════════
+// Neutral inline note (e.g. after a password-reset email is sent). Hidden
+// whenever the user switches tabs, starts a new sign-in attempt, or an
+// error is shown, so a stale note never sits next to a fresh error.
+function hideFbInfo(){const el=document.getElementById('fb-info');if(el)el.style.display='none';}
+
 function showAuthTab(t){
   document.getElementById('auth-tab-login').style.background=t==='login'?'var(--accent-btn)':'var(--bg3)';
   document.getElementById('auth-tab-login').style.color=t==='login'?'#fff':'var(--text2)';
@@ -1383,8 +1405,11 @@ function showAuthTab(t){
   document.getElementById('auth-tab-signup').style.color=t==='signup'?'#fff':'var(--text2)';
   document.getElementById('auth-btn-login').style.display=t==='login'?'block':'none';
   document.getElementById('auth-btn-signup').style.display=t==='signup'?'block':'none';
+  // The link button only makes sense on the Log In tab, while a link is pending.
+  document.getElementById('btn-link-google').style.display=(pendingGoogleCredential&&t==='login')?'block':'none';
   document.getElementById('auth-password').setAttribute('autocomplete',t==='login'?'current-password':'new-password');
   document.getElementById('fb-error').style.display='none';
+  hideFbInfo();
 }
 
 function showTab(t){
@@ -1424,7 +1449,11 @@ function authErrorMsg(e){
     'auth/wrong-password':'Incorrect password.',
     'auth/user-not-found':'No account found with that email — try signing up instead.',
     'auth/invalid-credential':'Incorrect email or password.',
-    'auth/too-many-requests':'Too many attempts — please wait a bit and try again.'
+    'auth/too-many-requests':'Too many attempts — please wait a bit and try again.',
+    'auth/account-exists-with-different-credential':'An account with this email already exists — log in with email and password instead.',
+    'auth/operation-not-allowed':'Google sign-in isn\'t enabled yet — please use email and password for now.',
+    'auth/unauthorized-domain':'This site isn\'t authorised for Google sign-in yet — please use email and password for now.',
+    'auth/popup-closed-by-user':'Google sign-in was closed — try again.'
   };
   return m[e.code]||e.message;
 }
@@ -1432,12 +1461,48 @@ function authErrorMsg(e){
 // ══════════════════════════════════════════════════════════════
 // SETUP ACTIONS — real per-user auth
 // ══════════════════════════════════════════════════════════════
+// ══════════════════════════════════════════════════════════════
+// ACCOUNT LINKING — merge a Google sign-in into an existing
+// email + password account (same email, same uid, same journal).
+// A Google sign-in for an email that already has a password account
+// fails with auth/account-exists-with-different-credential and carries
+// the Google credential on the error. We keep that credential, ask the
+// user to prove the password account is theirs, then attach Google to
+// it with linkWithCredential. The uid never changes, so no journal
+// data moves, copies or merges — both sign-in methods open the same
+// journal afterwards.
+// ══════════════════════════════════════════════════════════════
+function showLinkPrompt(){
+  const p=document.getElementById('link-prompt');
+  p.innerHTML='This email already has an account with a password. Enter your password below and tap "Link Google account" to merge them — you\'ll then be able to sign in with Google or email, same journal. <a href="#" onclick="clearPendingLink();return false;" style="color:var(--text2);text-decoration:underline;">Not now</a>';
+  p.style.display='block';
+  document.getElementById('btn-link-google').style.display='block';
+}
+
+function clearPendingLink(){
+  pendingGoogleCredential=null;
+  document.getElementById('link-prompt').style.display='none';
+  document.getElementById('btn-link-google').style.display='none';
+}
+
+// Shared handler for the duplicate-account error from a Google sign-in
+// (popup or redirect). Returns true when a link flow was started.
+function handleGoogleAccountExists(e){
+  if(e.code!=='auth/account-exists-with-different-credential'||!e.credential) return false;
+  pendingGoogleCredential=e.credential;
+  showAuthTab('login');
+  if(e.email) document.getElementById('auth-email').value=e.email;
+  showLinkPrompt();
+  return true;
+}
+
 async function doSignUp(){
   const btn=document.getElementById('auth-btn-signup');
   const errEl=document.getElementById('fb-error');
   const email=document.getElementById('auth-email').value.trim();
   const pw=document.getElementById('auth-password').value;
   errEl.style.display='none';
+  hideFbInfo();
   if(!email||!pw){errEl.textContent='Enter an email and password.';errEl.style.display='block';return;}
 
   btn.textContent='Creating account...'; btn.disabled=true;
@@ -1445,6 +1510,7 @@ async function doSignUp(){
     ls('tl_mode','firebase');
     const cred=await firebase.auth().createUserWithEmailAndPassword(email,pw);
     journalId=cred.user.uid;
+    clearPendingLink();
     goApp();
   }catch(e){
     errEl.textContent=authErrorMsg(e); errEl.style.display='block';
@@ -1459,6 +1525,7 @@ async function doLogIn(){
   const email=document.getElementById('auth-email').value.trim();
   const pw=document.getElementById('auth-password').value;
   errEl.style.display='none';
+  hideFbInfo();
   if(!email||!pw){errEl.textContent='Enter your email and password.';errEl.style.display='block';return;}
 
   btn.textContent='Logging in...'; btn.disabled=true;
@@ -1466,6 +1533,7 @@ async function doLogIn(){
     ls('tl_mode','firebase');
     const cred=await firebase.auth().signInWithEmailAndPassword(email,pw);
     journalId=cred.user.uid;
+    clearPendingLink();
     goApp();
   }catch(e){
     errEl.textContent=authErrorMsg(e); errEl.style.display='block';
@@ -1474,13 +1542,112 @@ async function doLogIn(){
   }
 }
 
-async function doForgotPassword(){
+// Google sign-in — one button for both sign-up (new Google user) and log-in
+// (returning Google user). Popup first; if the popup is blocked or closed,
+// fall back to a full-page redirect, which completes via getRedirectResult()
+// in the boot code below.
+async function doGoogleSignIn(){
+  const btn=document.getElementById('btn-google');
+  const errEl=document.getElementById('fb-error');
+  errEl.style.display='none';
+  hideFbInfo();
+  const orig=btn.innerHTML;
+  btn.disabled=true; btn.textContent='Connecting to Google...';
+  const provider=new firebase.auth.GoogleAuthProvider();
+  try{
+    ls('tl_mode','firebase');
+    let cred;
+    try{
+      cred=await firebase.auth().signInWithPopup(provider);
+    }catch(e){
+      if(e.code==='auth/popup-blocked'||e.code==='auth/cancelled-popup-request'){
+        // Page navigates away to Google and comes back; the redirect result
+        // is handled on load. If the redirect itself fails, its error is
+        // shown there.
+        await firebase.auth().signInWithRedirect(provider);
+        return;
+      }
+      throw e;
+    }
+    currentUser=cred.user;
+    journalId=cred.user.uid;
+    clearPendingLink();
+    goApp();
+  }catch(e){
+    if(!handleGoogleAccountExists(e)){
+      errEl.textContent=authErrorMsg(e); errEl.style.display='block';
+    }
+  }finally{
+    btn.innerHTML=orig; btn.disabled=false;
+  }
+}
+
+// Link the pending Google credential to the email + password account the
+// user just proved with their password. The uid stays the same, so the
+// journal is untouched — Google and email both open it afterwards.
+// The sign-in and the link are two separate steps on purpose: a wrong
+// password is a login error (link stays pending so the user can retry),
+// while a failure at the link step means the saved Google credential
+// expired and the user must tap "Continue with Google" again.
+async function doLinkGoogle(){
+  const btn=document.getElementById('btn-link-google');
   const errEl=document.getElementById('fb-error');
   const email=document.getElementById('auth-email').value.trim();
+  const pw=document.getElementById('auth-password').value;
   errEl.style.display='none';
+  hideFbInfo();
+  if(!pendingGoogleCredential){clearPendingLink();return;}
+  if(!email||!pw){errEl.textContent='Enter your email and password to link your Google account.';errEl.style.display='block';return;}
+
+  btn.textContent='Linking...'; btn.disabled=true;
+  linkingGoogle=true;
+  try{
+    ls('tl_mode','firebase');
+    // Step 1 — prove the password account. A failure here keeps the
+    // link pending so the user can retry with the right password.
+    let cred;
+    try{
+      cred=await firebase.auth().signInWithEmailAndPassword(email,pw);
+    }catch(e){
+      errEl.textContent=authErrorMsg(e); errEl.style.display='block';
+      return;
+    }
+    // Step 2 — attach Google to that same account (same uid, same journal).
+    try{
+      const linked=await cred.user.linkWithCredential(pendingGoogleCredential);
+      currentUser=linked.user;
+      journalId=linked.user.uid;
+      clearPendingLink();
+      toast('Google account linked — you can now sign in with Google or email.','success');
+      goApp();
+    }catch(e){
+      if(e.code==='auth/invalid-credential'||e.code==='auth/credential-already-in-use'){
+        clearPendingLink();
+        errEl.textContent='That link expired — tap "Continue with Google" again.'; errEl.style.display='block';
+      }else{
+        errEl.textContent=authErrorMsg(e); errEl.style.display='block';
+      }
+    }
+  }finally{
+    linkingGoogle=false;
+    btn.textContent='Link Google account'; btn.disabled=false;
+  }
+}
+
+async function doForgotPassword(){
+  const errEl=document.getElementById('fb-error');
+  const infoEl=document.getElementById('fb-info');
+  const email=document.getElementById('auth-email').value.trim();
+  errEl.style.display='none';
+  hideFbInfo();
   if(!email){errEl.textContent='Enter your email above first, then click "Forgot password?" again.';errEl.style.display='block';return;}
   try{
     await firebase.auth().sendPasswordResetEmail(email);
+    // Reset links are single-use and a newer request replaces an older one,
+    // so say so plainly — otherwise the "expired or already used" page
+    // looks like the app is broken. textContent, so the email can't inject HTML.
+    infoEl.textContent='Reset email sent to '+email+'. Check your inbox (and spam) — the link works once and expires soon. If you asked more than once, use the newest email.';
+    infoEl.style.display='block';
     toast('Password reset email sent ✓','success');
   }catch(e){
     errEl.textContent=authErrorMsg(e); errEl.style.display='block';
@@ -1695,7 +1862,7 @@ async function changePassword(){
   if(!currentUser){toast('Not signed in — password reset needs a cloud account','error');return;}
   try{
     await firebase.auth().sendPasswordResetEmail(currentUser.email);
-    toast('Password reset email sent ✓','success');
+    toast('Password reset email sent — check your inbox, the link works once.','success');
   }catch(e){toast('Failed: '+e.message,'error');}
 }
 
@@ -2716,8 +2883,33 @@ window.onload=()=>{
   const lastMode=lg('tl_last_mode');
   if(lastMode==='local'||lastMode==='firebase') showTab(lastMode);
 
+  // Complete a Google sign-in that came back via redirect (popup was blocked).
+  // If a user is already in the app by the time this resolves, skip — the
+  // onAuthStateChanged handler below covers the same case.
+  firebase.auth().getRedirectResult().then(result=>{
+    if(result && result.user){
+      if(document.getElementById('setup-screen').style.display==='none') return;
+      currentUser=result.user;
+      journalId=result.user.uid;
+      ls('tl_mode','firebase');
+      goApp();
+    }
+  }).catch(e=>{
+    // A redirect that came back with the duplicate-account error starts
+    // the same link flow as the popup (credential kept from the error).
+    if(!handleGoogleAccountExists(e)){
+      const errEl=document.getElementById('fb-error');
+      if(errEl){hideFbInfo();errEl.textContent=authErrorMsg(e);errEl.style.display='block';}
+    }
+  });
+
   firebase.auth().onAuthStateChanged(user=>{
     if(user){
+      // Mid-link: the email sign-in just fired, but the Google credential
+      // is not attached yet — doLinkGoogle enters the app once it is.
+      if(linkingGoogle) return;
+      // Already entered via getRedirectResult — don't init twice.
+      if(document.getElementById('setup-screen').style.display==='none') return;
       currentUser=user;
       journalId=user.uid;
       ls('tl_mode','firebase');
