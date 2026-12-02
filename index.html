@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://*.firebaseio.com https://*.googleapis.com https://www.gstatic.com https://fonts.gstatic.com; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://www.gstatic.com; connect-src 'self' https://*.firebaseio.com https://*.googleapis.com wss://*.firebaseio.com; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com;">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://*.firebaseio.com https://*.googleapis.com https://www.gstatic.com https://fonts.gstatic.com; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://www.gstatic.com; connect-src 'self' https://*.firebaseio.com https://*.googleapis.com https://fztrade-journal.firebaseapp.com wss://*.firebaseio.com; frame-src 'self' https://fztrade-journal.firebaseapp.com; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com;">
 <title>FzTrade — Trading Journal</title>
 <!-- Inter — one universal font, same on Apple, Android and Windows (SIL Open Font License). System sans stays as the offline fallback. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1453,7 +1453,8 @@ function authErrorMsg(e){
     'auth/account-exists-with-different-credential':'An account with this email already exists — log in with email and password instead.',
     'auth/operation-not-allowed':'Google sign-in isn\'t enabled yet — please use email and password for now.',
     'auth/unauthorized-domain':'This site isn\'t authorised for Google sign-in yet — please use email and password for now.',
-    'auth/popup-closed-by-user':'Google sign-in was closed — try again.'
+    'auth/popup-closed-by-user':'Google sign-in was closed — try again.',
+    'auth/internal-error':'Something went wrong with sign-in — please try again. If it keeps happening, try email and password instead.'
   };
   return m[e.code]||e.message;
 }
