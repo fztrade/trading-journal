@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://*.firebaseio.com https://*.googleapis.com https://www.gstatic.com https://fonts.gstatic.com; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://www.gstatic.com; connect-src 'self' https://*.firebaseio.com https://*.googleapis.com https://fztrade-journal.firebaseapp.com wss://*.firebaseio.com; frame-src 'self' https://fztrade-journal.firebaseapp.com; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com;">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://*.firebaseio.com https://*.googleapis.com https://www.gstatic.com https://fonts.gstatic.com; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://www.gstatic.com https://apis.google.com; connect-src 'self' https://*.firebaseio.com https://*.googleapis.com https://fztrade-journal.firebaseapp.com wss://*.firebaseio.com; frame-src 'self' https://fztrade-journal.firebaseapp.com; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com;">
 <title>FzTrade — Trading Journal</title>
 <!-- Inter — one universal font, same on Apple, Android and Windows (SIL Open Font License). System sans stays as the offline fallback. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -72,6 +72,20 @@
   .auth-divider{display:flex;align-items:center;gap:10px;margin:16px 0;color:var(--text3);font-size:12px;}
   .auth-divider span{flex:1;height:1px;background:var(--border2);}
   .btn-skip{background:transparent;color:var(--text2);border:1px solid var(--border2);margin-top:10px;}
+  /* SETUP — clean sign-in / sign-up layout (generic pattern: Google first,
+     "or" divider, placeholder inputs, one big primary button, footer switch).
+     Own FzTrade wording/branding only; no borrowed brand text. */
+  .auth-heading{font-size:22px;font-weight:800;letter-spacing:-0.4px;margin-bottom:4px;}
+  .auth-sub{color:var(--text2);font-size:12px;margin-bottom:18px;line-height:1.6;}
+  .field-err{display:none;color:var(--red);font-size:12px;margin:-8px 0 12px;text-align:left;}
+  .setup-in.err{border-color:var(--red);}
+  .setup-in.err:focus{border-color:var(--red);}
+  .auth-forgot{text-align:left;margin:-4px 0 12px;}
+  .auth-forgot a{color:var(--accent);font-size:12px;font-weight:600;text-decoration:none;}
+  .auth-terms{color:var(--text2);font-size:12px;text-align:center;line-height:1.6;margin-top:14px;}
+  .auth-terms span{color:var(--accent);font-weight:600;}
+  .auth-switch{text-align:center;font-size:12px;color:var(--text2);margin-top:14px;}
+  .auth-switch a{color:var(--accent);font-weight:600;text-decoration:none;cursor:pointer;}
 
   /* LAYOUT */
   #app{display:none;min-height:100vh;}
@@ -531,38 +545,62 @@ try{var __t=localStorage.getItem('tl_theme');if(__t!=='light'&&__t!=='dark'){__t
       <button id="auth-tab-local" onclick="showAuthTab('local')" style="flex:1;padding:10px;background:var(--bg3);color:var(--text2);border:none;cursor:pointer;font-size:12px;">Local Storage only</button>
     </div>
 
-    <!-- LOG IN / SIGN UP — one shared email + password form -->
+    <!-- LOG IN / SIGN UP — clean layout: heading, Google first, "or"
+         divider, placeholder inputs, one big primary button, footer switch.
+         Own FzTrade wording/branding only. -->
     <div id="fb-auth-ui">
-      <p class="setup-note" style="margin-bottom:16px;">Create a free account to sync your journal across devices. Your entries are private — only you can see them.</p>
+      <h1 class="auth-heading" id="auth-heading">Log In</h1>
+      <p class="auth-sub" id="auth-sub">Log in to your journal.</p>
+
+        <!-- GOOGLE SIGN-IN: one shared button, first, for both log-in and sign-up -->
+        <div id="google-wrap">
+          <button class="btn-google" id="btn-google" onclick="doGoogleSignIn()"><svg class="g-ic" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303C33.654 32.657 29.223 36 24 36c-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/><path fill="#FF3D00" d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/><path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238C29.211 35.091 26.715 36 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/><path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303c-.792 2.237-2.231 4.166-4.087 5.571.001-.001.002-.001.003-.002l6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/></svg><span id="google-lbl">Sign in with Google</span></button>
+          <div class="auth-divider"><span></span>or<span></span></div>
+        </div>
 
         <div id="auth-name-row" style="display:none;">
-          <div class="setup-lbl">Name</div>
-          <input class="setup-in" type="text" id="auth-name" placeholder="Your name" autocomplete="name">
+          <input class="setup-in" type="text" id="auth-name" placeholder="Name" autocomplete="name" aria-label="Name" oninput="clearFieldError('auth-name','err-name')">
+          <div class="field-err" id="err-name">Name is required</div>
         </div>
-        <div class="setup-lbl">Email</div>
-        <input class="setup-in" type="email" id="auth-email" placeholder="you@example.com" autocomplete="email">
-        <div class="setup-lbl">Password</div>
-        <input class="setup-in" type="password" id="auth-password" placeholder="••••••••" autocomplete="current-password">
+        <input class="setup-in" type="email" id="auth-email" placeholder="Email" autocomplete="email" aria-label="Email" oninput="clearFieldError('auth-email','err-email')">
+        <div class="field-err" id="err-email">Email is required</div>
+        <input class="setup-in" type="password" id="auth-password" placeholder="Password" autocomplete="current-password" aria-label="Password" oninput="clearFieldError('auth-password','err-password')">
+        <div class="field-err" id="err-password">Password is required</div>
+
+        <div id="forgot-row" class="auth-forgot">
+          <a href="#" onclick="showForgot();return false;">Forgot password?</a>
+        </div>
 
         <div id="fb-error" style="display:none;color:var(--red);font-size:12px;margin-bottom:10px;padding:8px 12px;background:var(--red2);border-radius:6px;"></div>
 
-        <div id="fb-info" style="display:none;font-size:12px;line-height:1.6;margin-bottom:10px;padding:10px 12px;background:var(--bg3);border:1px solid var(--border2);border-radius:6px;color:var(--text);"></div>
-
         <div id="link-prompt" style="display:none;font-size:12px;line-height:1.6;margin-bottom:10px;padding:10px 12px;background:var(--bg3);border:1px solid var(--border2);border-radius:6px;color:var(--text);"></div>
 
-        <button class="btn-pri" onclick="doLogIn()" id="auth-btn-login">Log In →</button>
-        <button class="btn-pri" onclick="doSignUp()" id="auth-btn-signup" style="display:none;">Create Account →</button>
+        <button class="btn-pri" onclick="doLogIn()" id="auth-btn-login">Sign in</button>
+        <button class="btn-pri" onclick="doSignUp()" id="auth-btn-signup" style="display:none;">Sign up</button>
         <button class="btn-pri" onclick="doLinkGoogle()" id="btn-link-google" style="display:none;">Link Google account</button>
-        <div id="forgot-row" style="text-align:center;margin-top:10px;">
-          <a href="#" onclick="doForgotPassword();return false;" style="font-size:12px;color:var(--text2);text-decoration:underline;">Forgot password?</a>
-        </div>
 
-        <!-- GOOGLE SIGN-IN: one shared button, below the form, for both log-in and sign-up -->
-        <div id="google-wrap">
-          <div class="auth-divider"><span></span>or continue with google<span></span></div>
-          <button class="btn-google" id="btn-google" onclick="doGoogleSignIn()"><svg class="g-ic" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303C33.654 32.657 29.223 36 24 36c-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/><path fill="#FF3D00" d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/><path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238C29.211 35.091 26.715 36 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/><path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303c-.792 2.237-2.231 4.166-4.087 5.571.001-.001.002-.001.003-.002l6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/></svg>Continue with Google</button>
-        </div>
+        <!-- Terms / Privacy are plain text, not links: FzTrade has no Terms
+             of Use or Privacy Policy document yet. Make them links only
+             once those documents actually exist. -->
+        <p class="auth-terms">By creating an account you agree to our <span>Terms of Use</span> and confirm you have read our <span>Privacy Policy</span></p>
+
+        <div class="auth-switch" id="auth-switch-login">Don't have an account? <a href="#" onclick="showAuthTab('signup');return false;">Sign up</a></div>
+        <div class="auth-switch" id="auth-switch-signup" style="display:none;">Already have an account? <a href="#" onclick="showAuthTab('login');return false;">Log in</a></div>
       </div>
+
+    <!-- FORGOT PASSWORD — own FzTrade panel, same clean layout (heading,
+         one Email input, purple Send button, footer links). The reset
+         link itself still only ever comes by email. -->
+    <div id="forgot-panel" style="display:none;">
+      <h1 class="auth-heading">Reset password</h1>
+      <p class="auth-sub">Enter your email and we'll send you a link in your inbox to reset your password.</p>
+      <input class="setup-in" type="email" id="forgot-email" placeholder="Email" autocomplete="email" aria-label="Email" oninput="clearFieldError('forgot-email','err-forgot-email')">
+      <div class="field-err" id="err-forgot-email">Email is required</div>
+      <button class="btn-pri" id="btn-forgot-send" onclick="doForgotPassword()">Send</button>
+      <div id="fb-info" style="display:none;font-size:12px;line-height:1.6;margin-top:10px;padding:10px 12px;background:var(--bg3);border:1px solid var(--border2);border-radius:6px;color:var(--text);"></div>
+      <div class="auth-switch"><a href="#" onclick="showAuthTab('login');return false;">Back to Log in</a></div>
+      <div class="auth-switch">Don't have an account? <a href="#" onclick="showAuthTab('signup');return false;">Sign up</a></div>
+    </div>
 
     <!-- LOCAL TAB -->
     <div id="tab-content-local" style="display:none;">
@@ -1396,6 +1434,41 @@ function dataKey(name){
 // error is shown, so a stale note never sits next to a fresh error.
 function hideFbInfo(){const el=document.getElementById('fb-info');if(el)el.style.display='none';}
 
+// Inline required-field errors: red border on the field + a red message
+// directly under it, cleared when the user types or switches tabs.
+// #fb-error is kept for Firebase errors (wrong password, account exists…).
+function clearFieldError(inputId,errId){
+  const el=document.getElementById(inputId); if(el) el.classList.remove('err');
+  const e=document.getElementById(errId); if(e) e.style.display='none';
+}
+function clearFieldErrors(){
+  clearFieldError('auth-name','err-name');
+  clearFieldError('auth-email','err-email');
+  clearFieldError('auth-password','err-password');
+  clearFieldError('forgot-email','err-forgot-email');
+}
+
+// Open the Reset password panel, prefilling it with any email already
+// typed on the Log In / Sign Up form.
+function showForgot(){
+  const f=document.getElementById('forgot-email');
+  const a=document.getElementById('auth-email');
+  if(f&&a) f.value=a.value;
+  showAuthTab('forgot');
+}
+function showFieldError(inputId,errId){
+  const el=document.getElementById(inputId); if(el) el.classList.add('err');
+  const e=document.getElementById(errId); if(e) e.style.display='block';
+}
+function validateAuthFields(isSignup){
+  clearFieldErrors();
+  let ok=true;
+  if(isSignup && !document.getElementById('auth-name').value.trim()){showFieldError('auth-name','err-name');ok=false;}
+  if(!document.getElementById('auth-email').value.trim()){showFieldError('auth-email','err-email');ok=false;}
+  if(!document.getElementById('auth-password').value){showFieldError('auth-password','err-password');ok=false;}
+  return ok;
+}
+
 function showAuthTab(t){
   // One switcher, three tabs: Log In / Sign Up / Local Storage only.
   // Log In and Sign Up share one email + password form; only the rows
@@ -1406,7 +1479,8 @@ function showAuthTab(t){
   document.getElementById('auth-tab-signup').style.color=t==='signup'?'#fff':'var(--text2)';
   document.getElementById('auth-tab-local').style.background=t==='local'?'var(--accent-btn)':'var(--bg3)';
   document.getElementById('auth-tab-local').style.color=t==='local'?'#fff':'var(--text2)';
-  document.getElementById('fb-auth-ui').style.display=t==='local'?'none':'block';
+  document.getElementById('fb-auth-ui').style.display=(t==='login'||t==='signup')?'block':'none';
+  document.getElementById('forgot-panel').style.display=t==='forgot'?'block':'none';
   document.getElementById('tab-content-local').style.display=t==='local'?'block':'none';
   document.getElementById('auth-name-row').style.display=t==='signup'?'block':'none';
   document.getElementById('forgot-row').style.display=t==='login'?'block':'none';
@@ -1416,6 +1490,16 @@ function showAuthTab(t){
   // The link button only makes sense on the Log In tab, while a link is pending.
   document.getElementById('btn-link-google').style.display=(pendingGoogleCredential&&t==='login')?'block':'none';
   document.getElementById('auth-password').setAttribute('autocomplete',t==='login'?'current-password':'new-password');
+  // Heading, subtitle, Google label, password placeholder and footer
+  // switch follow the tab (Local hides the whole form, so these are
+  // only visible on Log In / Sign Up).
+  document.getElementById('auth-heading').textContent=t==='signup'?'Sign Up':'Log In';
+  document.getElementById('auth-sub').textContent=t==='signup'?'Create a free account to sync your journal across devices. Your entries are private — only you can see them.':'Log in to your journal.';
+  document.getElementById('google-lbl').textContent=t==='signup'?'Sign up with Google':'Sign in with Google';
+  document.getElementById('auth-password').setAttribute('placeholder',t==='signup'?'Create password':'Password');
+  document.getElementById('auth-switch-login').style.display=t==='login'?'block':'none';
+  document.getElementById('auth-switch-signup').style.display=t==='signup'?'block':'none';
+  clearFieldErrors();
   document.getElementById('fb-error').style.display='none';
   hideFbInfo();
 }
@@ -1504,7 +1588,7 @@ async function doSignUp(){
   const pw=document.getElementById('auth-password').value;
   errEl.style.display='none';
   hideFbInfo();
-  if(!name||!email||!pw){errEl.textContent='Enter your name, email and password.';errEl.style.display='block';return;}
+  if(!validateAuthFields(true)) return;
 
   btn.textContent='Creating account...'; btn.disabled=true;
   try{
@@ -1519,7 +1603,7 @@ async function doSignUp(){
   }catch(e){
     errEl.textContent=authErrorMsg(e); errEl.style.display='block';
   }finally{
-    btn.textContent='Create Account →'; btn.disabled=false;
+    btn.textContent='Sign up'; btn.disabled=false;
   }
 }
 
@@ -1530,9 +1614,9 @@ async function doLogIn(){
   const pw=document.getElementById('auth-password').value;
   errEl.style.display='none';
   hideFbInfo();
-  if(!email||!pw){errEl.textContent='Enter your email and password.';errEl.style.display='block';return;}
+  if(!validateAuthFields(false)) return;
 
-  btn.textContent='Logging in...'; btn.disabled=true;
+  btn.textContent='Signing in...'; btn.disabled=true;
   try{
     ls('tl_mode','firebase');
     const cred=await firebase.auth().signInWithEmailAndPassword(email,pw);
@@ -1542,7 +1626,7 @@ async function doLogIn(){
   }catch(e){
     errEl.textContent=authErrorMsg(e); errEl.style.display='block';
   }finally{
-    btn.textContent='Log In →'; btn.disabled=false;
+    btn.textContent='Sign in'; btn.disabled=false;
   }
 }
 
@@ -1645,12 +1729,23 @@ async function doLinkGoogle(){
 async function doForgotPassword(){
   const errEl=document.getElementById('fb-error');
   const infoEl=document.getElementById('fb-info');
-  const email=document.getElementById('auth-email').value.trim();
+  // Sent from the Reset password panel (its own Email field); the old
+  // Log In-tab path (email already typed there) is kept as a fallback.
+  const forgotVisible=document.getElementById('forgot-panel').style.display==='block';
+  const emailField=forgotVisible?document.getElementById('forgot-email'):document.getElementById('auth-email');
+  const email=emailField.value.trim();
   errEl.style.display='none';
   hideFbInfo();
-  if(!email){errEl.textContent='Enter your email above first, then click "Forgot password?" again.';errEl.style.display='block';return;}
+  clearFieldError('forgot-email','err-forgot-email');
+  if(!email){
+    if(forgotVisible){showFieldError('forgot-email','err-forgot-email');}
+    else{errEl.textContent='Enter your email above first, then click "Forgot password?" again.';errEl.style.display='block';}
+    return;
+  }
   try{
     await firebase.auth().sendPasswordResetEmail(email);
+    // Keep the Log In form in sync so the user sees the same email there.
+    document.getElementById('auth-email').value=email;
     // Reset links are single-use and a newer request replaces an older one,
     // so say so plainly — otherwise the "expired or already used" page
     // looks like the app is broken. textContent, so the email can't inject HTML.
@@ -1658,7 +1753,15 @@ async function doForgotPassword(){
     infoEl.style.display='block';
     toast('Password reset email sent ✓','success');
   }catch(e){
-    errEl.textContent=authErrorMsg(e); errEl.style.display='block';
+    if(forgotVisible){
+      // #fb-error lives in the hidden Log In / Sign Up form, so show a
+      // failed reset inline under the Reset panel's own Email field.
+      const fe=document.getElementById('err-forgot-email');
+      fe.textContent=authErrorMsg(e); fe.style.display='block';
+      document.getElementById('forgot-email').classList.add('err');
+    }else{
+      errEl.textContent=authErrorMsg(e); errEl.style.display='block';
+    }
   }
 }
 
