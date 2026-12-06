@@ -48,11 +48,16 @@
   body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:12px;line-height:1.5;min-height:100vh;overflow-x:hidden;}
 
   /* SETUP */
-  #setup-screen{position:fixed;inset:0;background:var(--bg);z-index:100;overflow-y:auto;padding:40px 0;}
-  #setup-screen .setup-box{margin:0 auto;}
+  #setup-screen{position:fixed;inset:0;background:var(--bg);z-index:100;overflow-y:auto;padding:40px 0;display:flex;align-items:center;justify-content:center;min-height:100vh;min-height:100dvh;}
+  #setup-screen .setup-box{margin:auto;}
   .setup-box{background:var(--bg2);border:1px solid var(--border2);border-radius:20px;padding:44px;max-width:520px;width:92%;}
-  .setup-logo{font-size:26px;color:var(--accent);margin-bottom:6px;letter-spacing:-1px;}
-  .setup-logo span{color:var(--text);}
+  /* Option C wordmark (recreated as inline SVG, not a raster image):
+     FZ monogram where the Z is three rising candlesticks, FZ in the
+     purple accent, TRADE in the theme text colour (var(--text), so it
+     is white in dark theme and dark navy in light theme). One mark,
+     used on the setup screen, in the sidebar and in the mobile topbar. */
+  .logo-svg{height:26px;width:auto;display:inline-block;vertical-align:middle;}
+  .setup-welcome{font-size:22px;font-weight:800;letter-spacing:-0.4px;text-align:center;color:var(--text);margin:2px 0 18px;}
   .setup-note{color:var(--text2);font-size:12px;margin-bottom:22px;line-height:1.6;}
   .setup-steps{background:var(--bg3);border-radius:var(--rs);padding:18px 20px;margin-bottom:22px;}
   .setup-step{display:flex;gap:12px;align-items:flex-start;margin-bottom:10px;font-size:12px;color:var(--text2);line-height:1.5;}
@@ -533,16 +538,15 @@ try{var __t=localStorage.getItem('tl_theme');if(__t!=='light'&&__t!=='dark'){__t
 <!-- SETUP -->
 <div id="setup-screen">
   <div class="setup-box" style="max-width:580px;">
-    <div class="setup-logo" style="margin-bottom:10px;"><span style="color:var(--accent);font-style:italic;font-weight:900;font-size:28px;">FZ</span><span style="color:var(--text);font-style:italic;font-weight:900;font-size:28px;">TRADE</span></div>
+    <h2 class="setup-welcome">Welcome to <svg class="logo-svg" viewBox="0 0 156 32" height="26" role="img" aria-label="FzTrade"><path style="fill:var(--accent)" d="M2 2h28v7H12v5h14v7H12v9H2z"/><path style="fill:var(--accent)" d="M34 2h32v7H34z"/><path style="fill:var(--accent)" d="M34 23h32v7H34z"/><path d="M36 28L64 6" style="stroke:var(--accent)" stroke-width="1.5" fill="none"/><g style="fill:var(--accent)"><rect x="38" y="19" width="6" height="7"/><rect x="40.5" y="15.5" width="1.5" height="14"/><rect x="46" y="13" width="6" height="7"/><rect x="48.5" y="9.5" width="1.5" height="14"/><rect x="54" y="7" width="6" height="7"/><rect x="56.5" y="3.5" width="1.5" height="14"/></g><text x="72" y="25" font-family="Inter,-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="23" font-weight="900" font-style="italic" letter-spacing="-0.5" style="fill:var(--text)">TRADE</text></svg></h2>
     <div id="fb-not-configured" style="display:none;padding:14px 16px;background:var(--bg3);border-radius:var(--rs);font-size:12px;color:var(--text2);line-height:1.6;margin-bottom:16px;">
-      The site owner hasn't set up cloud sync yet. Please use <strong style="color:var(--text)">Local Only</strong> for now.
+      The site owner hasn't set up cloud sync yet. Please contact the site owner.
     </div>
 
-    <!-- ONE SWITCHER: Log In / Sign Up / Local Storage only -->
+    <!-- ONE SWITCHER: Log In / Sign Up -->
     <div style="display:flex;gap:0;margin-bottom:20px;border:1px solid var(--border2);border-radius:var(--rs);overflow:hidden;">
       <button id="auth-tab-login" onclick="showAuthTab('login')" style="flex:1;padding:10px;background:var(--accent-btn);color:#fff;border:none;cursor:pointer;font-size:12px;font-weight:600;">Log In</button>
       <button id="auth-tab-signup" onclick="showAuthTab('signup')" style="flex:1;padding:10px;background:var(--bg3);color:var(--text2);border:none;cursor:pointer;font-size:12px;">Sign Up</button>
-      <button id="auth-tab-local" onclick="showAuthTab('local')" style="flex:1;padding:10px;background:var(--bg3);color:var(--text2);border:none;cursor:pointer;font-size:12px;">Local Storage only</button>
     </div>
 
     <!-- LOG IN / SIGN UP — clean layout: heading, Google first, "or"
@@ -602,11 +606,6 @@ try{var __t=localStorage.getItem('tl_theme');if(__t!=='light'&&__t!=='dark'){__t
       <div class="auth-switch">Don't have an account? <a href="#" onclick="showAuthTab('signup');return false;">Sign up</a></div>
     </div>
 
-    <!-- LOCAL TAB -->
-    <div id="tab-content-local" style="display:none;">
-      <p style="color:var(--text2);font-size:12px;line-height:1.6;margin-bottom:16px;" id="local-tab-note">Data is saved only in <em>this browser</em>. Switching browser or device = no data. Use an account above for cross-device sync, once cloud sync is set up.</p>
-      <button class="btn-pri" onclick="doLocal()" style="background:var(--bg3);border:1px solid var(--border2);color:var(--text);">Continue with Local Storage</button>
-    </div>
   </div>
 </div>
 
@@ -615,7 +614,7 @@ try{var __t=localStorage.getItem('tl_theme');if(__t!=='light'&&__t!=='dark'){__t
   <div class="ol-bg" id="ol-bg" onclick="closeSB()"></div>
   <div class="sidebar" id="sidebar">
 <div class="sb-logo" style="padding:12px 16px 10px;border-bottom:1px solid var(--border);display:flex;align-items:center;">
-  <span class="sb-word"><b>FZ</b>TRADE</span>
+  <svg class="logo-svg" viewBox="0 0 156 32" height="26" role="img" aria-label="FzTrade"><path style="fill:var(--accent)" d="M2 2h28v7H12v5h14v7H12v9H2z"/><path style="fill:var(--accent)" d="M34 2h32v7H34z"/><path style="fill:var(--accent)" d="M34 23h32v7H34z"/><path d="M36 28L64 6" style="stroke:var(--accent)" stroke-width="1.5" fill="none"/><g style="fill:var(--accent)"><rect x="38" y="19" width="6" height="7"/><rect x="40.5" y="15.5" width="1.5" height="14"/><rect x="46" y="13" width="6" height="7"/><rect x="48.5" y="9.5" width="1.5" height="14"/><rect x="54" y="7" width="6" height="7"/><rect x="56.5" y="3.5" width="1.5" height="14"/></g><text x="72" y="25" font-family="Inter,-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="23" font-weight="900" font-style="italic" letter-spacing="-0.5" style="fill:var(--text)">TRADE</text></svg>
 </div>
     <div class="sb-nav">
     <button class="theme-toggle" id="theme-toggle-sb" onclick="toggleTheme()" aria-label="Switch theme"></button>
@@ -635,7 +634,7 @@ try{var __t=localStorage.getItem('tl_theme');if(__t!=='light'&&__t!=='dark'){__t
     <div class="sync-bar" style="display:flex;flex-direction:column;gap:6px;">
       <div style="display:flex;align-items:center;gap:6px;">
         <span class="sync-dot off" id="sd"></span>
-        <span class="sync-txt" id="st">Local only</span>
+        <span class="sync-txt" id="st">Checking...</span>
         <button id="btn-pull" onclick="forcePull()" title="Pull latest from cloud" style="margin-left:auto;background:transparent;border:1px solid var(--border);border-radius:5px;color:var(--text3);font-size:12px;padding:2px 7px;cursor:pointer;transition:all 0.15s;" onmouseover="this.style.color='var(--accent)';this.style.borderColor='var(--accent)'" onmouseout="this.style.color='var(--text3)';this.style.borderColor='var(--border)'">↻</button>
       </div>
     </div>
@@ -645,7 +644,7 @@ try{var __t=localStorage.getItem('tl_theme');if(__t!=='light'&&__t!=='dark'){__t
   <div class="main">
     <div class="mobile-topbar">
       <button class="hamburger" onclick="togSB()">☰</button>
-      <span class="mb-word"><b>FZ</b>TRADE</span>
+      <svg class="logo-svg" viewBox="0 0 156 32" height="26" role="img" aria-label="FzTrade"><path style="fill:var(--accent)" d="M2 2h28v7H12v5h14v7H12v9H2z"/><path style="fill:var(--accent)" d="M34 2h32v7H34z"/><path style="fill:var(--accent)" d="M34 23h32v7H34z"/><path d="M36 28L64 6" style="stroke:var(--accent)" stroke-width="1.5" fill="none"/><g style="fill:var(--accent)"><rect x="38" y="19" width="6" height="7"/><rect x="40.5" y="15.5" width="1.5" height="14"/><rect x="46" y="13" width="6" height="7"/><rect x="48.5" y="9.5" width="1.5" height="14"/><rect x="54" y="7" width="6" height="7"/><rect x="56.5" y="3.5" width="1.5" height="14"/></g><text x="72" y="25" font-family="Inter,-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="23" font-weight="900" font-style="italic" letter-spacing="-0.5" style="fill:var(--text)">TRADE</text></svg>
     </div>
 
     <!-- DASHBOARD -->
@@ -1100,7 +1099,7 @@ try{var __t=localStorage.getItem('tl_theme');if(__t!=='light'&&__t!=='dark'){__t
             <button class="btn bg" id="btn-sync" onclick="forcePull()">Force Sync Now</button>
           </div>
           <div id="sync-claim-wrap" style="margin-top:12px;padding:11px 14px;background:rgba(139,145,160,0.06);border-radius:8px;border:1px solid rgba(139,145,160,0.2);">
-            <div id="sync-claim-txt" style="font-size:12px;color:var(--text2);line-height:1.6;">⚠️ <strong style="color:var(--text)">Local only — cloud sync is not set up yet.</strong> Your data is saved only in this browser. Export a JSON backup regularly. Once the site owner sets up Firebase, sign in to sync across devices.</div>
+            <div id="sync-claim-txt" style="font-size:12px;color:var(--text2);line-height:1.6;">Sign in to sync your journal across devices.</div>
           </div>
         </div>
         <div class="div"></div>
@@ -1117,7 +1116,7 @@ try{var __t=localStorage.getItem('tl_theme');if(__t!=='light'&&__t!=='dark'){__t
         <div class="div"></div>
         <div class="ss">
           <div class="ss-title">Account</div>
-          <div class="ss-sub">Signed in as: <strong id="acct-email" style="color:var(--text)">—</strong><br>Logging out won't delete your data — it stays in the cloud (or on this device for Local mode).</div>
+          <div class="ss-sub">Signed in as: <strong id="acct-email" style="color:var(--text)">—</strong><br>Logging out won't delete your data — it stays in the cloud.</div>
           <button class="btn bd" id="btn-logout" onclick="logOut()">Log Out</button>
         </div>
       </div>
@@ -1337,8 +1336,8 @@ let pendingGoogleCredential=null, linkingGoogle=false;
 //
 // Every visitor to your published app shares this one project, but
 // each gets their own private account (step 2) and their own
-// private data (step 4). Leave apiKey empty to disable Firebase and
-// offer Local Storage only.
+// private data (step 4). Leave apiKey empty to disable Firebase
+// (sign-in will be unavailable).
 // ══════════════════════════════════════════════════════════════
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyB0x-Y4Yzkl67tkt5Sg63Sa0YyPwF2XxEI",
@@ -1375,10 +1374,29 @@ function pickSym(s){document.getElementById('f-sym').value=s;document.getElement
 function hideDrop(){const d=document.getElementById('sym-drop');if(d)d.style.display='none';}
 
 // ══════════════════════════════════════════════════════════════
-// LOCAL STORAGE HELPERS
+// STORAGE HELPERS — localStorage now holds UI preferences only
+// (tl_theme, tl_range, tl_custom). Journal data lives in Firestore
+// only; there is no Local Only mode any more.
 // ══════════════════════════════════════════════════════════════
 function ls(k,v){try{localStorage.setItem(k,v);}catch(e){}}
 function lg(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+// One-time clear of journal data left in localStorage by older
+// versions (plain keys tl_trades / tl_news / tl_notes / tl_reports
+// and per-user namespaced keys tl_<name>_<uid>), plus the obsolete
+// tl_mode / tl_last_mode markers. Runs on every boot; the new code
+// never writes these keys, so after the first run there is nothing
+// left to clear. tl_theme / tl_range / tl_custom are NOT touched.
+function clearLegacyLocalData(){
+  try{
+    const keys=[];
+    for(let i=0;i<localStorage.length;i++) keys.push(localStorage.key(i));
+    keys.forEach(k=>{
+      if(/^tl_(trades|news|notes|reports)(_.*)?$/.test(k)||k==='tl_mode'||k==='tl_last_mode'){
+        try{localStorage.removeItem(k);}catch(e){}
+      }
+    });
+  }catch(e){}
+}
 
 // ══════════════════════════════════════════════════════════════
 // THEME — Light / Dark. Dark is the default; choice saved in tl_theme.
@@ -1419,13 +1437,6 @@ function initTheme(){
   document.documentElement.setAttribute('data-theme',t);
   updateThemeButtons();
 }
-// Namespaces the local cache per signed-in user (Firebase mode) so one
-// person's cached data never flashes/leaks to the next person on a shared
-// computer. Local-only mode keeps the plain (unnamespaced) keys.
-function dataKey(name){
-  return (lg('tl_mode')==='firebase' && journalId) ? ('tl_'+name+'_'+journalId) : ('tl_'+name);
-}
-
 // ══════════════════════════════════════════════════════════════
 // SETUP TAB UI
 // ══════════════════════════════════════════════════════════════
@@ -1470,29 +1481,25 @@ function validateAuthFields(isSignup){
 }
 
 function showAuthTab(t){
-  // One switcher, three tabs: Log In / Sign Up / Local Storage only.
-  // Log In and Sign Up share one email + password form; only the rows
-  // and buttons that differ are toggled. Local shows its own panel.
+  // One switcher, two tabs: Log In / Sign Up. Log In and Sign Up share
+  // one email + password form; only the rows and buttons that differ
+  // are toggled. There is no Local Storage tab any more.
   document.getElementById('auth-tab-login').style.background=t==='login'?'var(--accent-btn)':'var(--bg3)';
   document.getElementById('auth-tab-login').style.color=t==='login'?'#fff':'var(--text2)';
   document.getElementById('auth-tab-signup').style.background=t==='signup'?'var(--accent-btn)':'var(--bg3)';
   document.getElementById('auth-tab-signup').style.color=t==='signup'?'#fff':'var(--text2)';
-  document.getElementById('auth-tab-local').style.background=t==='local'?'var(--accent-btn)':'var(--bg3)';
-  document.getElementById('auth-tab-local').style.color=t==='local'?'#fff':'var(--text2)';
   document.getElementById('fb-auth-ui').style.display=(t==='login'||t==='signup')?'block':'none';
   document.getElementById('forgot-panel').style.display=t==='forgot'?'block':'none';
-  document.getElementById('tab-content-local').style.display=t==='local'?'block':'none';
   document.getElementById('auth-name-row').style.display=t==='signup'?'block':'none';
   document.getElementById('forgot-row').style.display=t==='login'?'block':'none';
-  document.getElementById('google-wrap').style.display=t==='local'?'none':'block';
+  document.getElementById('google-wrap').style.display='block';
   document.getElementById('auth-btn-login').style.display=t==='login'?'block':'none';
   document.getElementById('auth-btn-signup').style.display=t==='signup'?'block':'none';
   // The link button only makes sense on the Log In tab, while a link is pending.
   document.getElementById('btn-link-google').style.display=(pendingGoogleCredential&&t==='login')?'block':'none';
   document.getElementById('auth-password').setAttribute('autocomplete',t==='login'?'current-password':'new-password');
   // Heading, subtitle, Google label, password placeholder and footer
-  // switch follow the tab (Local hides the whole form, so these are
-  // only visible on Log In / Sign Up).
+  // switch follow the tab (only visible on Log In / Sign Up).
   document.getElementById('auth-heading').textContent=t==='signup'?'Sign Up':'Log In';
   document.getElementById('auth-sub').textContent=t==='signup'?'Create a free account to sync your journal across devices. Your entries are private — only you can see them.':'Log in to your journal.';
   document.getElementById('google-lbl').textContent=t==='signup'?'Sign up with Google':'Sign in with Google';
@@ -1592,7 +1599,6 @@ async function doSignUp(){
 
   btn.textContent='Creating account...'; btn.disabled=true;
   try{
-    ls('tl_mode','firebase');
     const cred=await firebase.auth().createUserWithEmailAndPassword(email,pw);
     journalId=cred.user.uid;
     // Save the display name on the new account. Cosmetic only — if it
@@ -1618,7 +1624,6 @@ async function doLogIn(){
 
   btn.textContent='Signing in...'; btn.disabled=true;
   try{
-    ls('tl_mode','firebase');
     const cred=await firebase.auth().signInWithEmailAndPassword(email,pw);
     journalId=cred.user.uid;
     clearPendingLink();
@@ -1643,7 +1648,6 @@ async function doGoogleSignIn(){
   btn.disabled=true; btn.textContent='Connecting to Google...';
   const provider=new firebase.auth.GoogleAuthProvider();
   try{
-    ls('tl_mode','firebase');
     let cred;
     try{
       cred=await firebase.auth().signInWithPopup(provider);
@@ -1694,7 +1698,6 @@ async function doLinkGoogle(){
   btn.textContent='Linking...'; btn.disabled=true;
   linkingGoogle=true;
   try{
-    ls('tl_mode','firebase');
     // Step 1 — prove the password account. A failure here keeps the
     // link pending so the user can retry with the right password.
     let cred;
@@ -1765,13 +1768,7 @@ async function doForgotPassword(){
   }
 }
 
-function doLocal(){
-  ls('tl_mode','local');
-  goApp();
-}
-
 function goApp(){
-  try{localStorage.removeItem('tl_last_mode');}catch(e){}
   document.getElementById('setup-screen').style.display='none';
   document.getElementById('app').style.display='block';
   init();
@@ -1781,13 +1778,9 @@ function goApp(){
 // INIT APP
 // ══════════════════════════════════════════════════════════════
 async function init(){
-  const mode=lg('tl_mode')||'local';
-
-  // Load local data instantly (offline-first)
-  try{trades=JSON.parse(lg(dataKey('trades'))||'[]');}catch(e){trades=[];}
-  try{news=JSON.parse(lg(dataKey('news'))||'[]');}catch(e){news=[];}
-  try{notes=JSON.parse(lg(dataKey('notes'))||'[]');}catch(e){notes=[];}
-  try{reports=JSON.parse(lg(dataKey('reports'))||'[]');}catch(e){reports=[];}
+  // Journal data lives in Firestore only. Start empty; the real-time
+  // listeners below fill these in from the cloud.
+  trades=[];news=[];notes=[];reports=[];
 
   loadDashRange();
   renderAll();
@@ -1799,13 +1792,14 @@ async function init(){
 
   // Populate settings account info
   const acctEl=document.getElementById('acct-email');
-  if(acctEl) acctEl.textContent = (mode==='firebase' && currentUser) ? currentUser.email : '(Local Storage — no account)';
+  if(acctEl) acctEl.textContent = currentUser ? currentUser.email : '—';
 
-  // Start real-time listeners (Firebase) or local
-  if(db && journalId && mode==='firebase'){
+  // Start real-time listeners (Firestore). The app only opens after a
+  // Firebase sign-in, so db and journalId are always set here.
+  if(db && journalId){
     startFirestoreListeners();
   } else {
-    setSyncState('local');
+    setSyncState('error');
   }
 
   startClock(); updSess(); setInterval(updSess,60000);
@@ -1826,10 +1820,10 @@ function startFirestoreListeners(){
 
   // Listen to all 4 collections in real-time
   const collections=[
-    {name:'trades', arr:()=>trades, setter:v=>{trades=v;ls(dataKey('trades'),JSON.stringify(v));}},
-    {name:'news',   arr:()=>news,   setter:v=>{news=v;  ls(dataKey('news'),  JSON.stringify(v));}},
-    {name:'notes',  arr:()=>notes,  setter:v=>{notes=v; ls(dataKey('notes'), JSON.stringify(v));}},
-    {name:'reports',arr:()=>reports,setter:v=>{reports=v;ls(dataKey('reports'),JSON.stringify(v));}},
+    {name:'trades', arr:()=>trades, setter:v=>{trades=v;}},
+    {name:'news',   arr:()=>news,   setter:v=>{news=v;}},
+    {name:'notes',  arr:()=>notes,  setter:v=>{notes=v;}},
+    {name:'reports',arr:()=>reports,setter:v=>{reports=v;}},
   ];
 
   let firstLoad=true;
@@ -1857,15 +1851,10 @@ function startFirestoreListeners(){
 }
 
 // ══════════════════════════════════════════════════════════════
-// SAVE to Firestore (or localStorage)
+// SAVE to Firestore (the only store for journal data)
 // ══════════════════════════════════════════════════════════════
 async function saveCollection(name, arr){
-  // Always save locally
-  ls(dataKey(name), JSON.stringify(arr));
   if(!db||!journalId) return;
-
-  const mode=lg('tl_mode');
-  if(mode!=='firebase') return;
 
   setSyncState('syncing');
   const jRef=db.collection('journals').doc(journalId).collection(name);
@@ -1886,7 +1875,7 @@ async function saveCollection(name, arr){
     setSyncState('ok');
   }catch(e){
     setSyncState('error');
-    toast('Save failed: '+e.message+'. Data saved locally.','error');
+    toast('Save failed: '+e.message,'error');
   }
 }
 
@@ -1898,9 +1887,8 @@ async function save(){
 }
 
 async function forcePull(){
-  const mode=lg('tl_mode');
-  if(mode!=='firebase'||!db||!journalId){
-    toast('Cloud sync is not set up yet — your data is saved only in this browser','error');
+  if(!db||!journalId){
+    toast('Cloud sync is not available — please sign in again','error');
     return;
   }
   // Stop and restart listeners — this forces a fresh fetch
@@ -1918,23 +1906,20 @@ function setSyncState(state){
   if(state==='syncing'){d.className='sync-dot on';t.textContent='Syncing...';}
   else if(state==='ok'){d.className='sync-dot on';t.textContent='Live ✓';}
   else if(state==='error'){d.className='sync-dot off';t.style.color='var(--red)';t.textContent='Error';}
-  else if(state==='local'){d.className='sync-dot off';t.textContent='Local only';}
 }
 
 function updSync(){
-  const mode=lg('tl_mode')||'local';
-  setSyncState(mode==='firebase'&&currentUser?'ok':'local');
+  setSyncState(currentUser?'ok':'error');
 }
 
 function updSyncTxt(){
   const e=document.getElementById('sync-mode-txt');
-  const mode=lg('tl_mode')||'local';
-  const isCloud=mode==='firebase'&&currentUser;
+  const isCloud=!!currentUser;
   if(e){
     if(isCloud){
       e.innerHTML=`<span style="color:var(--green);">🔥 Firebase auto-sync active</span><br>Signed in as: <strong style="color:var(--text)">${currentUser.email}</strong>`;
     } else {
-      e.innerHTML='<span style="color:var(--text3);">Local only — not signed in</span><br>Cloud sync is not set up yet. Your data is saved only in this browser — export a JSON backup regularly.';
+      e.innerHTML='<span style="color:var(--text3);">Not signed in</span><br>Sign in to sync your journal across devices.';
     }
   }
   // Settings sync claim box — only claim auto-sync when actually signed in.
@@ -1948,21 +1933,21 @@ function updSyncTxt(){
     } else {
       claimWrap.style.background='rgba(139,145,160,0.06)';
       claimWrap.style.border='1px solid rgba(139,145,160,0.2)';
-      claimTxt.innerHTML='⚠️ <strong style="color:var(--text)">Local only — cloud sync is not set up yet.</strong> Your data is saved only in this browser. Export a JSON backup regularly. Once the site owner sets up Firebase, sign in to sync across devices.';
+      claimTxt.innerHTML='⚠️ <strong style="color:var(--text)">Not signed in.</strong> Sign in to sync your journal across devices.';
     }
   }
   // Daily Report subtitle — only claim cross-device sync when actually signed in.
   const reportSub=document.getElementById('report-sub');
-  if(reportSub) reportSub.textContent=isCloud?'Journal your daily trading notes — synced across devices':'Journal your daily trading notes — saved in this browser';
+  if(reportSub) reportSub.textContent=isCloud?'Journal your daily trading notes — synced across devices':'Journal your daily trading notes — sign in to sync across devices';
   // Cloud-only buttons: disable (don't just toast an error) when not signed in.
   const btnReset=document.getElementById('btn-reset');
-  if(btnReset){btnReset.disabled=!isCloud;btnReset.style.opacity=isCloud?'1':'0.45';btnReset.title=isCloud?'':'Sign in with a cloud account to use password reset';}
+  if(btnReset){btnReset.disabled=!isCloud;btnReset.style.opacity=isCloud?'1':'0.45';btnReset.title=isCloud?'':'Sign in to use password reset';}
   const btnSync=document.getElementById('btn-sync');
-  if(btnSync){btnSync.disabled=!isCloud;btnSync.style.opacity=isCloud?'1':'0.45';btnSync.title=isCloud?'':'Cloud sync is not set up yet';}
+  if(btnSync){btnSync.disabled=!isCloud;btnSync.style.opacity=isCloud?'1':'0.45';btnSync.title=isCloud?'':'Sign in to use cloud sync';}
   const btnPull=document.getElementById('btn-pull');
-  if(btnPull){btnPull.disabled=!isCloud;btnPull.style.opacity=isCloud?'1':'0.45';btnPull.title=isCloud?'Pull latest from cloud':'Cloud sync is not set up yet';}
-  // Log Out is shown in BOTH modes: Firebase (sign out of the account) and
-  // Local Only (back to the setup screen). It never deletes data — see logOut().
+  if(btnPull){btnPull.disabled=!isCloud;btnPull.style.opacity=isCloud?'1':'0.45';btnPull.title=isCloud?'Pull latest from cloud':'Sign in to use cloud sync';}
+  // Log Out signs out of the Firebase account and returns to the setup
+  // screen. It never deletes data — see logOut().
   const navLogout=document.getElementById('nav-logout');
   if(navLogout) navLogout.style.display='';
   const btnLogout=document.getElementById('btn-logout');
@@ -2927,15 +2912,12 @@ function importData(e){
   };r.readAsText(f);
 }
 function logOut(){
-  // Logging out never deletes data: it only forgets the mode, signs out of
-  // Firebase if signed in, and returns to the setup screen. Local data stays
-  // in localStorage, cloud data stays in Firestore, and theme (tl_theme) and
-  // date range (tl_range / tl_custom) are untouched. No confirmation: logging
-  // out is not destructive, and the data is still there when you sign back in.
-  const mode=lg('tl_mode');
-  ls('tl_last_mode',mode||'local');
-  ls('tl_mode','');
-  if(mode==='firebase' && typeof firebase!=='undefined' && firebase.apps && firebase.apps.length){
+  // Logging out never deletes data: it signs out of Firebase and returns
+  // to the setup screen. Cloud data stays in Firestore, and theme
+  // (tl_theme) and date range (tl_range / tl_custom) are untouched.
+  // No confirmation: logging out is not destructive, and the data is
+  // still there when you sign back in.
+  if(typeof firebase!=='undefined' && firebase.apps && firebase.apps.length){
     firebase.auth().signOut().finally(()=>location.reload());
   } else {
     location.reload();
@@ -2961,36 +2943,20 @@ function toast(msg,type='success'){
 // ══════════════════════════════════════════════════════════════
 window.onload=()=>{
   initTheme();
-  const mode=lg('tl_mode');
-
-  // Local-only mode never touches Firebase — go straight into the app.
-  if(mode==='local'){
-    document.getElementById('setup-screen').style.display='none';
-    document.getElementById('app').style.display='block';
-    init();
-    return;
-  }
+  // Clear any journal data left in localStorage by older versions
+  // (plain and per-user keys). Theme / date-range preferences are kept.
+  clearLegacyLocalData();
 
   const fbReady=initFirebase();
   if(!fbReady){
     // Site owner hasn't filled in FIREBASE_CONFIG yet — hide the
-    // Log In / Sign Up tabs and their form; Local Storage is the only
-    // option, so show that tab.
+    // Log In / Sign Up tabs and their form; sign-in is unavailable.
     document.getElementById('auth-tab-login').style.display='none';
     document.getElementById('auth-tab-signup').style.display='none';
     document.getElementById('fb-auth-ui').style.display='none';
     document.getElementById('fb-not-configured').style.display='block';
-    const localNote=document.getElementById('local-tab-note');
-    if(localNote) localNote.innerHTML='Data is saved only in <em>this browser</em>. Switching browser or device = no data. Cloud sync hasn\'t been set up by the site owner yet, so Local Storage is the only option for now.';
-    showAuthTab('local');
     return;
   }
-
-  // If the user just logged out, reopen the setup screen on the tab they were
-  // using (Firebase sign-in or Local Storage) so the mode is clear.
-  const lastMode=lg('tl_last_mode');
-  if(lastMode==='local') showAuthTab('local');
-  else if(lastMode==='firebase') showAuthTab('login');
 
   // Complete a Google sign-in that came back via redirect (popup was blocked).
   // If a user is already in the app by the time this resolves, skip — the
@@ -3000,8 +2966,7 @@ window.onload=()=>{
       if(document.getElementById('setup-screen').style.display==='none') return;
       currentUser=result.user;
       journalId=result.user.uid;
-      ls('tl_mode','firebase');
-      goApp();
+        goApp();
     }
   }).catch(e=>{
     // A redirect that came back with the duplicate-account error starts
@@ -3021,8 +2986,7 @@ window.onload=()=>{
       if(document.getElementById('setup-screen').style.display==='none') return;
       currentUser=user;
       journalId=user.uid;
-      ls('tl_mode','firebase');
-      document.getElementById('setup-screen').style.display='none';
+        document.getElementById('setup-screen').style.display='none';
       document.getElementById('app').style.display='block';
       init();
     }
