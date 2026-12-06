@@ -53,7 +53,7 @@
   .setup-box{background:var(--bg2);border:1px solid var(--border2);border-radius:20px;padding:44px;max-width:520px;width:92%;}
   .setup-logo{font-size:26px;color:var(--accent);margin-bottom:6px;letter-spacing:-1px;}
   .setup-logo span{color:var(--text);}
-  .setup-sub{color:var(--text2);font-size:12px;margin-bottom:22px;line-height:1.6;}
+  .setup-note{color:var(--text2);font-size:12px;margin-bottom:22px;line-height:1.6;}
   .setup-steps{background:var(--bg3);border-radius:var(--rs);padding:18px 20px;margin-bottom:22px;}
   .setup-step{display:flex;gap:12px;align-items:flex-start;margin-bottom:10px;font-size:12px;color:var(--text2);line-height:1.5;}
   .setup-step:last-child{margin-bottom:0;}
@@ -520,32 +520,25 @@ try{var __t=localStorage.getItem('tl_theme');if(__t!=='light'&&__t!=='dark'){__t
 <div id="setup-screen">
   <div class="setup-box" style="max-width:580px;">
     <div class="setup-logo" style="margin-bottom:10px;"><span style="color:var(--accent);font-style:italic;font-weight:900;font-size:28px;">FZ</span><span style="color:var(--text);font-style:italic;font-weight:900;font-size:28px;">TRADE</span></div>
-    <p class="setup-sub" id="setup-sub">Track your trades, performance and discipline. Cloud sync across devices is available once the site owner sets up Firebase — until then, your journal is saved only in this browser.</p>
-
-    <!-- TAB SWITCHER -->
-    <div style="display:flex;gap:0;margin-bottom:20px;border:1px solid var(--border2);border-radius:var(--rs);overflow:hidden;">
-      <button id="tab-firebase" onclick="showTab('firebase')" style="flex:1;padding:10px;background:var(--accent-btn);color:#fff;border:none;cursor:pointer;font-size:12px;font-weight:600;">Firebase (Recommended)</button>
-      <button id="tab-local" onclick="showTab('local')" style="flex:1;padding:10px;background:var(--bg3);color:var(--text2);border:none;cursor:pointer;font-size:12px;">Local Only</button>
+    <div id="fb-not-configured" style="display:none;padding:14px 16px;background:var(--bg3);border-radius:var(--rs);font-size:12px;color:var(--text2);line-height:1.6;margin-bottom:16px;">
+      The site owner hasn't set up cloud sync yet. Please use <strong style="color:var(--text)">Local Only</strong> for now.
     </div>
 
-    <!-- FIREBASE TAB -->
-    <div id="tab-content-firebase">
-      <div id="fb-not-configured" style="display:none;padding:14px 16px;background:var(--bg3);border-radius:var(--rs);font-size:12px;color:var(--text2);line-height:1.6;">
-        The site owner hasn't set up cloud sync yet. Please use <strong style="color:var(--text)">Local Only</strong> for now.
-      </div>
-      <div id="fb-auth-ui">
-        <p class="setup-sub" style="margin-bottom:16px;">Create a free account to sync your journal across devices. Your entries are private — only you can see them.</p>
+    <!-- ONE SWITCHER: Log In / Sign Up / Local Storage only -->
+    <div style="display:flex;gap:0;margin-bottom:20px;border:1px solid var(--border2);border-radius:var(--rs);overflow:hidden;">
+      <button id="auth-tab-login" onclick="showAuthTab('login')" style="flex:1;padding:10px;background:var(--accent-btn);color:#fff;border:none;cursor:pointer;font-size:12px;font-weight:600;">Log In</button>
+      <button id="auth-tab-signup" onclick="showAuthTab('signup')" style="flex:1;padding:10px;background:var(--bg3);color:var(--text2);border:none;cursor:pointer;font-size:12px;">Sign Up</button>
+      <button id="auth-tab-local" onclick="showAuthTab('local')" style="flex:1;padding:10px;background:var(--bg3);color:var(--text2);border:none;cursor:pointer;font-size:12px;">Local Storage only</button>
+    </div>
 
-        <!-- LOGIN / SIGNUP SWITCHER -->
-        <div style="display:flex;gap:0;margin-bottom:16px;border:1px solid var(--border2);border-radius:var(--rs);overflow:hidden;">
-          <button id="auth-tab-login" onclick="showAuthTab('login')" style="flex:1;padding:9px;background:var(--accent-btn);color:#fff;border:none;cursor:pointer;font-size:12px;font-weight:600;">Log In</button>
-          <button id="auth-tab-signup" onclick="showAuthTab('signup')" style="flex:1;padding:9px;background:var(--bg3);color:var(--text2);border:none;cursor:pointer;font-size:12px;">Sign Up</button>
+    <!-- LOG IN / SIGN UP — one shared email + password form -->
+    <div id="fb-auth-ui">
+      <p class="setup-note" style="margin-bottom:16px;">Create a free account to sync your journal across devices. Your entries are private — only you can see them.</p>
+
+        <div id="auth-name-row" style="display:none;">
+          <div class="setup-lbl">Name</div>
+          <input class="setup-in" type="text" id="auth-name" placeholder="Your name" autocomplete="name">
         </div>
-
-        <!-- GOOGLE SIGN-IN: one button for both sign-up and log-in -->
-        <button class="btn-google" id="btn-google" onclick="doGoogleSignIn()"><svg class="g-ic" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303C33.654 32.657 29.223 36 24 36c-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/><path fill="#FF3D00" d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/><path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238C29.211 35.091 26.715 36 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/><path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303c-.792 2.237-2.231 4.166-4.087 5.571.001-.001.002-.001.003-.002l6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/></svg>Continue with Google</button>
-        <div class="auth-divider"><span></span>or continue with email<span></span></div>
-
         <div class="setup-lbl">Email</div>
         <input class="setup-in" type="email" id="auth-email" placeholder="you@example.com" autocomplete="email">
         <div class="setup-lbl">Password</div>
@@ -560,11 +553,16 @@ try{var __t=localStorage.getItem('tl_theme');if(__t!=='light'&&__t!=='dark'){__t
         <button class="btn-pri" onclick="doLogIn()" id="auth-btn-login">Log In →</button>
         <button class="btn-pri" onclick="doSignUp()" id="auth-btn-signup" style="display:none;">Create Account →</button>
         <button class="btn-pri" onclick="doLinkGoogle()" id="btn-link-google" style="display:none;">Link Google account</button>
-        <div style="text-align:center;margin-top:10px;">
+        <div id="forgot-row" style="text-align:center;margin-top:10px;">
           <a href="#" onclick="doForgotPassword();return false;" style="font-size:12px;color:var(--text2);text-decoration:underline;">Forgot password?</a>
         </div>
+
+        <!-- GOOGLE SIGN-IN: one shared button, below the form, for both log-in and sign-up -->
+        <div id="google-wrap">
+          <div class="auth-divider"><span></span>or continue with google<span></span></div>
+          <button class="btn-google" id="btn-google" onclick="doGoogleSignIn()"><svg class="g-ic" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303C33.654 32.657 29.223 36 24 36c-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/><path fill="#FF3D00" d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/><path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238C29.211 35.091 26.715 36 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/><path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303c-.792 2.237-2.231 4.166-4.087 5.571.001-.001.002-.001.003-.002l6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/></svg>Continue with Google</button>
+        </div>
       </div>
-    </div>
 
     <!-- LOCAL TAB -->
     <div id="tab-content-local" style="display:none;">
@@ -1399,10 +1397,20 @@ function dataKey(name){
 function hideFbInfo(){const el=document.getElementById('fb-info');if(el)el.style.display='none';}
 
 function showAuthTab(t){
+  // One switcher, three tabs: Log In / Sign Up / Local Storage only.
+  // Log In and Sign Up share one email + password form; only the rows
+  // and buttons that differ are toggled. Local shows its own panel.
   document.getElementById('auth-tab-login').style.background=t==='login'?'var(--accent-btn)':'var(--bg3)';
   document.getElementById('auth-tab-login').style.color=t==='login'?'#fff':'var(--text2)';
   document.getElementById('auth-tab-signup').style.background=t==='signup'?'var(--accent-btn)':'var(--bg3)';
   document.getElementById('auth-tab-signup').style.color=t==='signup'?'#fff':'var(--text2)';
+  document.getElementById('auth-tab-local').style.background=t==='local'?'var(--accent-btn)':'var(--bg3)';
+  document.getElementById('auth-tab-local').style.color=t==='local'?'#fff':'var(--text2)';
+  document.getElementById('fb-auth-ui').style.display=t==='local'?'none':'block';
+  document.getElementById('tab-content-local').style.display=t==='local'?'block':'none';
+  document.getElementById('auth-name-row').style.display=t==='signup'?'block':'none';
+  document.getElementById('forgot-row').style.display=t==='login'?'block':'none';
+  document.getElementById('google-wrap').style.display=t==='local'?'none':'block';
   document.getElementById('auth-btn-login').style.display=t==='login'?'block':'none';
   document.getElementById('auth-btn-signup').style.display=t==='signup'?'block':'none';
   // The link button only makes sense on the Log In tab, while a link is pending.
@@ -1410,15 +1418,6 @@ function showAuthTab(t){
   document.getElementById('auth-password').setAttribute('autocomplete',t==='login'?'current-password':'new-password');
   document.getElementById('fb-error').style.display='none';
   hideFbInfo();
-}
-
-function showTab(t){
-  document.getElementById('tab-content-firebase').style.display=t==='firebase'?'block':'none';
-  document.getElementById('tab-content-local').style.display=t==='local'?'block':'none';
-  document.getElementById('tab-firebase').style.background=t==='firebase'?'var(--accent-btn)':'var(--bg3)';
-  document.getElementById('tab-firebase').style.color=t==='firebase'?'#fff':'var(--text2)';
-  document.getElementById('tab-local').style.background=t==='local'?'var(--accent-btn)':'var(--bg3)';
-  document.getElementById('tab-local').style.color=t==='local'?'#fff':'var(--text2)';
 }
 
 // ══════════════════════════════════════════════════════════════
@@ -1500,17 +1499,21 @@ function handleGoogleAccountExists(e){
 async function doSignUp(){
   const btn=document.getElementById('auth-btn-signup');
   const errEl=document.getElementById('fb-error');
+  const name=document.getElementById('auth-name').value.trim();
   const email=document.getElementById('auth-email').value.trim();
   const pw=document.getElementById('auth-password').value;
   errEl.style.display='none';
   hideFbInfo();
-  if(!email||!pw){errEl.textContent='Enter an email and password.';errEl.style.display='block';return;}
+  if(!name||!email||!pw){errEl.textContent='Enter your name, email and password.';errEl.style.display='block';return;}
 
   btn.textContent='Creating account...'; btn.disabled=true;
   try{
     ls('tl_mode','firebase');
     const cred=await firebase.auth().createUserWithEmailAndPassword(email,pw);
     journalId=cred.user.uid;
+    // Save the display name on the new account. Cosmetic only — if it
+    // fails, entry into the app must not be blocked.
+    try{ await cred.user.updateProfile({displayName:name}); }catch(e){}
     clearPendingLink();
     goApp();
   }catch(e){
@@ -2867,26 +2870,24 @@ window.onload=()=>{
 
   const fbReady=initFirebase();
   if(!fbReady){
-    // Site owner hasn't filled in FIREBASE_CONFIG yet — disable that tab.
+    // Site owner hasn't filled in FIREBASE_CONFIG yet — hide the
+    // Log In / Sign Up tabs and their form; Local Storage is the only
+    // option, so show that tab.
+    document.getElementById('auth-tab-login').style.display='none';
+    document.getElementById('auth-tab-signup').style.display='none';
     document.getElementById('fb-auth-ui').style.display='none';
     document.getElementById('fb-not-configured').style.display='block';
-    const setupSub=document.getElementById('setup-sub');
-    if(setupSub) setupSub.textContent='Cloud sync is not set up yet — your journal will be saved only in this browser. Use Local Only for now.';
-    const tabFb=document.getElementById('tab-firebase');
-    if(tabFb) tabFb.textContent='🔥 Firebase (Not set up)';
     const localNote=document.getElementById('local-tab-note');
     if(localNote) localNote.innerHTML='Data is saved only in <em>this browser</em>. Switching browser or device = no data. Cloud sync hasn\'t been set up by the site owner yet, so Local Storage is the only option for now.';
-    showTab('local');
+    showAuthTab('local');
     return;
   }
 
-  // Firebase is configured — the setup screen can honestly promise sync.
-  const setupSub=document.getElementById('setup-sub');
-  if(setupSub) setupSub.textContent='Real-time sync across all devices — desktop, mobile, any browser. Powered by Firebase.';
   // If the user just logged out, reopen the setup screen on the tab they were
-  // using (Firebase sign-in or Local Only) so the mode is clear.
+  // using (Firebase sign-in or Local Storage) so the mode is clear.
   const lastMode=lg('tl_last_mode');
-  if(lastMode==='local'||lastMode==='firebase') showTab(lastMode);
+  if(lastMode==='local') showAuthTab('local');
+  else if(lastMode==='firebase') showAuthTab('login');
 
   // Complete a Google sign-in that came back via redirect (popup was blocked).
   // If a user is already in the app by the time this resolves, skip — the
