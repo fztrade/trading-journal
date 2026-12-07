@@ -172,8 +172,8 @@
   .landing-cal .cal-sum{margin-top:10px;}
   @media (max-width:560px){.landing-cal-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;}.landing-cal-scroll .cal-dow-row,.landing-cal-scroll .cal-grid{min-width:430px;}.landing-cal .cd{height:64px;padding:5px 4px;}.landing-cal .cd .dn{font-size:10px;}.landing-cal .cd .dp{font-size:11px;}.landing-cal .cd .dtc{font-size:9px;}.landing-preview-head{flex-wrap:wrap;}.landing-preview-head .landing-hero-logo{width:84px;}.landing-preview-pill{padding:3px 8px;}.landing-eq-head{flex-wrap:wrap;row-gap:2px;}.landing-preview-chart svg{max-width:100%;height:auto;}}
   .landing-section{padding:48px 0 8px;}
-  .landing-section h2{font-size:26px;font-weight:800;letter-spacing:-0.5px;text-align:center;margin-bottom:8px;}
-  .landing-section-sub{color:var(--text2);font-size:14px;text-align:center;margin-bottom:28px;}
+  .landing-section h2{font-size:26px;font-weight:800;letter-spacing:-0.5px;text-align:left;margin-bottom:8px;}
+  .landing-section-sub{color:var(--text2);font-size:14px;text-align:left;margin-bottom:28px;}
   .landing-features{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
   .landing-feature{background:var(--bg2);border:1px solid var(--border2);border-radius:16px;padding:20px;}
   .landing-feature-ic{width:36px;height:36px;border-radius:10px;background:var(--accent2);color:var(--accent);display:flex;align-items:center;justify-content:center;margin-bottom:12px;}
@@ -185,7 +185,7 @@
   .landing-step .step-n{width:26px;height:26px;font-size:13px;margin-bottom:12px;}
   .landing-step h3{font-size:15px;font-weight:700;margin-bottom:6px;}
   .landing-step p{color:var(--text2);font-size:13px;line-height:1.65;}
-  .landing-cta{text-align:center;background:var(--bg2);border:1px solid var(--border2);border-radius:20px;padding:44px 24px;margin:48px 0 8px;}
+  .landing-cta{text-align:left;background:var(--bg2);border:1px solid var(--border2);border-radius:20px;padding:44px 24px;margin:48px 0 8px;}
   .landing-cta h2{font-size:26px;font-weight:800;letter-spacing:-0.5px;margin-bottom:8px;}
   .landing-cta p{color:var(--text2);font-size:14px;margin-bottom:20px;}
   .landing-cta-note{color:var(--text3)!important;font-size:12px!important;margin:12px 0 0!important;}
@@ -346,6 +346,13 @@
   select option{background:var(--bg3);}
   textarea{resize:vertical;min-height:110px;line-height:1.6;}
   .ma{display:flex;gap:10px;margin-top:22px;justify-content:flex-end;}
+  /* Add Trade modal: keep the action bar (Cancel / Save) visible at the
+     bottom of the modal while the form scrolls, so Save is reachable
+     without scrolling on a phone. Details section (item 4): hidden
+     until the "Add details" toggle opens it; it reuses the .fg grid. */
+  #trade-mo .ma{position:sticky;bottom:0;background:var(--bg2);padding-top:12px;}
+  #f-details{display:none;grid-column:1/-1;}
+  #f-details.open{display:grid;}
 
   /* CALENDAR */
   .cal-wrap{max-width:760px;}
@@ -1350,29 +1357,32 @@ try{var __t=localStorage.getItem('tl_theme');if(__t!=='light'&&__t!=='dark'){__t
 <div class="mo" id="trade-mo">
   <div class="modal">
     <div class="mt" id="mo-title">Add Trade</div>
+    <div id="dup-row" style="display:none;margin:-8px 0 14px;"><button type="button" class="btn bg bsm" onclick="duplicateLastTrade()">Duplicate last trade</button></div>
     <div class="fg">
       <div class="fgp"><label>Symbol</label>
         <div style="position:relative;">
-          <input type="text" id="f-sym" placeholder="Search or type symbol..." style="text-transform:uppercase" oninput="filterSymDrop(this.value)" onblur="setTimeout(()=>hideDrop(),150)" autocomplete="off">
+          <input type="text" id="f-sym" placeholder="Search or type symbol..." style="text-transform:uppercase" oninput="filterSymDrop(this.value)" onfocus="showRecentSyms()" onblur="setTimeout(()=>hideDrop(),150)" autocomplete="off">
           <div id="sym-drop" style="display:none;position:absolute;top:100%;left:0;right:0;background:var(--bg3);border:1px solid var(--accent);border-top:none;border-radius:0 0 var(--rs) var(--rs);z-index:50;max-height:220px;overflow-y:auto;"></div>
         </div>
       </div>
       <div class="fgp"><label>Date</label><input type="date" id="f-date"></div>
       <div class="fgp"><label>Side</label><select id="f-side" onchange="updCalcPreview()"><option>Long</option><option>Short</option></select></div>
       <div class="fgp"><label>Session</label><select id="f-sess"><option value="">— None —</option><option>Asia</option><option>London</option><option>New York</option><option>London–NY Overlap</option></select></div>
-      <div class="fgp"><label>Entry Price</label><input type="number" id="f-entry" placeholder="0.00" step="any" oninput="updCalcPreview()"></div>
-      <div class="fgp"><label>Exit Price</label><input type="number" id="f-exit" placeholder="Leave blank while open" step="any" oninput="updCalcPreview()"></div>
-      <div class="fgp"><label>Quantity / Lots / Shares</label><input type="number" id="f-qty" placeholder="100" step="any" oninput="updCalcPreview()"></div>
-      <div class="fgp"><label>Point value ($ per point)</label><input type="number" id="f-pv" placeholder="1" step="any" oninput="updCalcPreview()" title="How much 1 point / 1 unit of price move is worth in your account currency. Leave at 1 unless your broker uses a different value."></div>
-      <div class="fgp"><label>Stop Loss (optional)</label><input type="number" id="f-sl" placeholder="0.00" step="any" oninput="updCalcPreview()"></div>
-      <div class="fgp"><label>Take Profit (optional)</label><input type="number" id="f-tp" placeholder="0.00" step="any"></div>
-      <div class="fgp"><label>Fees / Commission (optional)</label><input type="number" id="f-fees" placeholder="0" step="any" oninput="updCalcPreview()"></div>
+      <div class="fgp"><label>Entry Price</label><input type="number" inputmode="decimal" id="f-entry" placeholder="0.00" step="any" oninput="updCalcPreview()"></div>
+      <div class="fgp"><label>Exit Price</label><input type="number" inputmode="decimal" id="f-exit" placeholder="Leave blank while open" step="any" oninput="updCalcPreview()"></div>
+      <div class="fgp"><label>Quantity / Lots / Shares</label><input type="number" inputmode="decimal" id="f-qty" placeholder="100" step="any" oninput="updCalcPreview()"></div>
+      <div class="fgp"><label>Point value ($ per point)</label><input type="number" inputmode="decimal" id="f-pv" placeholder="1" step="any" oninput="updCalcPreview()" title="How much 1 point / 1 unit of price move is worth in your account currency. Leave at 1 unless your broker uses a different value."></div>
       <div class="calc-box" id="f-calc-box">
         <div><div class="cb-lbl">Net P&amp;L (calculated)</div><div class="cb-val" id="f-pnl-preview">—</div></div>
         <div><div class="cb-lbl">Risk</div><div class="cb-val" id="f-risk-preview">—</div></div>
         <div><div class="cb-lbl">R Multiple</div><div class="cb-val" id="f-r-preview">—</div></div>
       </div>
       <div class="fgp full"><div class="fhint">P&amp;L = (Exit − Entry) × Qty × Point value − Fees for a Long; reversed for a Short. Leave Exit blank to keep the trade Open — open trades are not counted in any stats until you add an exit. Point value: how much 1 point / 1 unit of price move is worth in your account currency — leave at 1 unless your broker uses a different value. R Multiple = your P&amp;L divided by the amount you risked. 2.00R means you made twice what you risked; −1.00R means you lost the full amount you risked.</div></div>
+      <div class="fgp full"><button type="button" class="btn bg" id="f-details-toggle" onclick="toggleTradeDetails()" style="width:100%;">Add details ▸</button></div>
+      <div class="fg" id="f-details">
+      <div class="fgp"><label>Stop Loss (optional)</label><input type="number" inputmode="decimal" id="f-sl" placeholder="0.00" step="any" oninput="updCalcPreview()"></div>
+      <div class="fgp"><label>Take Profit (optional)</label><input type="number" inputmode="decimal" id="f-tp" placeholder="0.00" step="any"></div>
+      <div class="fgp"><label>Fees / Commission (optional)</label><input type="number" inputmode="decimal" id="f-fees" placeholder="0" step="any" oninput="updCalcPreview()"></div>
       <div class="fgp"><label>Strategy / Setup</label><input type="text" id="f-strat" placeholder="Breakout, ICT OB, SMC, CISD, Reversal..."></div>
       <div class="fgp"><label>Discipline</label>
         <select id="f-disc">
@@ -1396,9 +1406,11 @@ try{var __t=localStorage.getItem('tl_theme');if(__t!=='light'&&__t!=='dark'){__t
         </select>
       </div>
       <div class="fgp full"><label>Notes — setup, emotions, lessons learned</label><textarea id="f-notes" rows="5" placeholder="Describe the setup, why you entered, what happened, what to improve next time..."></textarea></div>
+      </div>
     </div>
     <div class="ma">
       <button class="btn bg" onclick="closeMo()">Cancel</button>
+      <button class="btn bg" id="btn-save-add" onclick="saveTrade(true)">Save &amp; add another</button>
       <button class="btn ba" onclick="saveTrade()">Save Trade</button>
     </div>
   </div>
@@ -1576,14 +1588,41 @@ const FIREBASE_CONFIG = {
 const INSTRUMENTS={'Forex Majors':['EURUSD','GBPUSD','USDJPY','USDCHF','AUDUSD','USDCAD','NZDUSD'],'Forex Minors':['EURGBP','EURJPY','GBPJPY','AUDJPY','CADJPY','CHFJPY','EURCHF','EURAUD','GBPCHF'],'Gold & Silver':['XAUUSD','XAGUSD','XAUEUR','XAUGBP'],'Crypto':['BTCUSD','ETHUSD','BNBUSD','SOLUSD','XRPUSD','DOGEUSD'],'Indices':['US30','US500','NAS100','GER40','UK100','JP225','AUS200','SPX500USD','US NAS 100'],'Oil':['USOIL','UKOIL','NGAS','Natural Gas','Brent Crude Oil'],'Stocks':['AAPL','TSLA','NVDA','AMZN','MSFT','META','GOOGL','SPY','QQQ']};
 const ALL_SYMS=Object.entries(INSTRUMENTS).flatMap(([cat,syms])=>syms.map(s=>({s,cat})));
 
+// The user's own most-traded symbols, most frequent first (max 5),
+// computed from their own trades. Shown at the top of the symbol
+// picker under a "Recent" heading, with the fixed catalogue below.
+function recentSymbols(){
+  const counts={};
+  (trades||[]).forEach(t=>{if(t&&t.symbol){const s=String(t.symbol).trim().toUpperCase();if(s)counts[s]=(counts[s]||0)+1;}});
+  return Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,5).map(e=>e[0]);
+}
+// Show the Recent list when the symbol field is focused while empty;
+// first-time users (no trades) see nothing new, exactly as today.
+function showRecentSyms(){
+  const drop=document.getElementById('sym-drop');
+  const v=document.getElementById('f-sym').value.trim();
+  if(v){filterSymDrop(v);return;}
+  const rec=recentSymbols();
+  if(!rec.length){drop.style.display='none';return;}
+  let html='<div class="sym-section">Recent</div>';
+  rec.forEach(s=>{html+=`<div class="sym-opt" onmousedown="pickSym('${s}','Recent')">${s} <span class="sym-cat">Recent</span></div>`;});
+  drop.innerHTML=html;
+  drop.style.display='block';
+}
 function filterSymDrop(val){
   const drop=document.getElementById('sym-drop');
   const v=val.trim().toUpperCase();
-  if(!v){drop.style.display='none';return;}
-  const matches=ALL_SYMS.filter(x=>x.s.toUpperCase().includes(v)||x.cat.toUpperCase().includes(v)).slice(0,20);
+  if(!v){showRecentSyms();return;}
+  const rec=recentSymbols().filter(s=>s.includes(v));
+  const shown=new Set(rec);
+  const matches=ALL_SYMS.filter(x=>(x.s.toUpperCase().includes(v)||x.cat.toUpperCase().includes(v))&&!shown.has(x.s.toUpperCase())).slice(0,20);
   const exactMatch=ALL_SYMS.find(x=>x.s.toUpperCase()===v);
   let html='';
-  if(!exactMatch&&v.length>0) html+=`<div class="sym-opt" onmousedown="pickSym('${v}','Custom')">${v} <span class="sym-cat">Custom</span></div>`;
+  if(rec.length){
+    html+='<div class="sym-section">Recent</div>';
+    rec.forEach(s=>{html+=`<div class="sym-opt" onmousedown="pickSym('${s}','Recent')">${s} <span class="sym-cat">Recent</span></div>`;});
+  }
+  if(!exactMatch&&!shown.has(v)&&v.length>0) html+=`<div class="sym-opt" onmousedown="pickSym('${v}','Custom')">${v} <span class="sym-cat">Custom</span></div>`;
   let lastCat='';
   matches.forEach(x=>{
     if(x.cat!==lastCat){html+=`<div class="sym-section">${x.cat}</div>`;lastCat=x.cat;}
@@ -1597,8 +1636,9 @@ function hideDrop(){const d=document.getElementById('sym-drop');if(d)d.style.dis
 
 // ══════════════════════════════════════════════════════════════
 // STORAGE HELPERS — localStorage now holds UI preferences only
-// (tl_theme, tl_range, tl_custom). Journal data lives in Firestore
-// only; there is no Local Only mode any more.
+// (tl_theme, tl_range, tl_custom, tl_trade_defaults, tl_add_details,
+// tl_best_streak). Journal data lives in Firestore only; there is no
+// Local Only mode any more.
 // ══════════════════════════════════════════════════════════════
 function ls(k,v){try{localStorage.setItem(k,v);}catch(e){}}
 function lg(k){try{return localStorage.getItem(k);}catch(e){return null;}}
@@ -2287,9 +2327,62 @@ function defaultSession(){
   if(h>=0&&h<9) return 'Asia';
   return '';
 }
+// ADD TRADE CONVENIENCE — remembered defaults (item 1) and the
+// "Add details" expander state (item 4). Both are UI preferences in
+// localStorage (tl_trade_defaults, tl_add_details); journal data is
+// untouched. Only symbol / quantity / point value / strategy /
+// discipline are remembered — never prices, stop, target or fees.
+function rememberTradeDefaults(){
+  try{
+    ls('tl_trade_defaults',JSON.stringify({sym:get('f-sym').trim().toUpperCase(),qty:get('f-qty').trim(),pv:get('f-pv').trim(),strat:get('f-strat').trim(),disc:get('f-disc')}));
+  }catch(e){}
+}
+function loadTradeDefaults(){
+  try{const d=JSON.parse(lg('tl_trade_defaults')||'null');return (d&&typeof d==='object')?d:null;}catch(e){return null;}
+}
+// "Add details" expander (item 4): open/closed state remembered per user.
+function applyTradeDetailsState(){
+  let open=false;
+  try{open=lg('tl_add_details')==='open';}catch(e){}
+  const d=document.getElementById('f-details');
+  if(d) d.classList.toggle('open',open);
+  const b=document.getElementById('f-details-toggle');
+  if(b) b.textContent=open?'Hide details ▾':'Add details ▸';
+}
+function toggleTradeDetails(){
+  const d=document.getElementById('f-details');
+  const open=d?!d.classList.contains('open'):false;
+  if(d) d.classList.toggle('open',open);
+  ls('tl_add_details',open?'open':'closed');
+  const b=document.getElementById('f-details-toggle');
+  if(b) b.textContent=open?'Hide details ▾':'Add details ▸';
+}
+// "Duplicate last trade" (item 2): prefill a fresh form from the most
+// recent trade — same symbol / side / session / quantity / point value
+// / strategy — with entry, exit, stop and target left blank and the
+// date reset to today, so nothing stale can be saved by accident.
+function duplicateLastTrade(){
+  const t=(trades&&trades.length)?trades[0]:null;
+  if(!t) return;
+  set('f-sym',t.symbol||'');
+  set('f-side',t.side||'Long');
+  set('f-sess',t.session||'');
+  set('f-qty',t.qty!=null?t.qty:'');
+  set('f-pv',t.pointValue!=null?t.pointValue:'1');
+  set('f-strat',t.strategy||'');
+  set('f-entry',''); set('f-exit',''); set('f-sl',''); set('f-tp','');
+  set('f-date',localTodayStr());
+  set('f-disc',''); set('f-emo',''); set('f-notes',''); set('f-fees','0');
+  hideDrop();
+  updCalcPreview();
+  const s=document.getElementById('f-sym'); if(s) s.focus();
+}
 function openModal(id=null){
   editId=id;
   document.getElementById('mo-title').textContent=id?'Edit Trade':'Add Trade';
+  document.getElementById('btn-save-add').style.display=id?'none':'';
+  document.getElementById('dup-row').style.display=(!id&&trades.length)?'':'none';
+  applyTradeDetailsState();
   if(id){
     const t=trades.find(x=>x.id===id); if(!t) return;
     set('f-sym',t.symbol); set('f-date',t.date); set('f-side',t.side);
@@ -2299,8 +2392,11 @@ function openModal(id=null){
     set('f-pv',t.pointValue!=null?t.pointValue:'1'); set('f-fees',t.fees!=null?t.fees:'0');
     set('f-strat',t.strategy||''); set('f-disc',t.discipline||''); set('f-emo',t.emotion||''); set('f-notes',t.notes||'');
   } else {
-    ['f-sym','f-entry','f-exit','f-qty','f-sl','f-tp','f-strat','f-disc','f-notes'].forEach(i=>set(i,'')); set('f-emo','');
-    set('f-date',localTodayStr()); set('f-side','Long'); set('f-sess',defaultSession()); set('f-pv','1'); set('f-fees','0');
+    const d=loadTradeDefaults();
+    set('f-sym',d&&d.sym?d.sym:''); set('f-qty',d&&d.qty?d.qty:'');
+    set('f-pv',d&&d.pv?d.pv:'1'); set('f-strat',d&&d.strat?d.strat:''); set('f-disc',d&&d.disc?d.disc:'');
+    ['f-entry','f-exit','f-sl','f-tp','f-notes'].forEach(i=>set(i,'')); set('f-emo','');
+    set('f-date',localTodayStr()); set('f-side','Long'); set('f-sess',defaultSession()); set('f-fees','0');
   }
   document.getElementById('trade-mo').classList.add('open');
   updCalcPreview();
@@ -2309,7 +2405,7 @@ function closeMo(){document.getElementById('trade-mo').classList.remove('open');
 function set(id,v){const e=document.getElementById(id);if(e)e.value=v;}
 function get(id){const e=document.getElementById(id);return e?e.value:'';}
 
-async function saveTrade(){
+async function saveTrade(again=false){
   const sym=get('f-sym').trim().toUpperCase();
   const date=get('f-date');
   if(!sym){toast('Symbol required','error');return;}
@@ -2344,8 +2440,17 @@ async function saveTrade(){
   if(editId){const i=trades.findIndex(x=>x.id===editId);if(i!==-1)trades[i]=t;}
   else trades.push(t);
   trades.sort((a,b)=>new Date(b.date)-new Date(a.date));
-  closeMo(); await saveCollection('trades',trades); renderAll();
-  toast(editId?'Trade updated ✓':'Trade added ✓','success');
+  rememberTradeDefaults();
+  await saveCollection('trades',trades); renderAll();
+  if(again){
+    // "Save & add another" (item 5): keep the modal open with a fresh
+    // form — the remembered defaults (just updated above) prefill it.
+    openModal();
+    toast('Trade saved ✓ — add another or close','success');
+  } else {
+    closeMo();
+    toast(editId?'Trade updated ✓':'Trade added ✓','success');
+  }
 }
 
 async function delTrade(id){
