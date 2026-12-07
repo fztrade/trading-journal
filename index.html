@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://*.firebaseio.com https://*.googleapis.com https://www.gstatic.com https://fonts.gstatic.com; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://www.gstatic.com https://apis.google.com; connect-src 'self' https://*.firebaseio.com https://*.googleapis.com https://fztrade-journal.firebaseapp.com wss://*.firebaseio.com; frame-src 'self' https://fztrade-journal.firebaseapp.com; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com;">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://*.firebaseio.com https://*.googleapis.com https://www.gstatic.com https://fonts.gstatic.com; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://www.gstatic.com https://apis.google.com https://s3.tradingview.com; connect-src 'self' https://*.firebaseio.com https://*.googleapis.com https://fztrade-journal.firebaseapp.com wss://*.firebaseio.com; frame-src 'self' https://fztrade-journal.firebaseapp.com https://www.tradingview.com; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com;">
 <title>FzTrade — Trading Journal</title>
 <!-- Arial — Faz chose Arial for the whole app (system font, no webfont download, same on Apple, Android and Windows). Inter is still loaded for the Option C logo TRADE wordmark only. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -457,6 +457,8 @@
   .bw-pnl{font-family:var(--sans);font-weight:700;white-space:nowrap;}
   .bw-r{font-family:var(--sans);font-size:12px;color:var(--text3);margin-left:8px;white-space:nowrap;}
   .an-chart-wrap{position:relative;height:200px;margin-bottom:20px;min-width:0;}
+  #tv-widget{height:600px;}
+  @media (max-width:560px){#tv-widget{height:480px;}}
   #daily-pnl-summary{flex-wrap:wrap;gap:4px 10px;}
   .ic{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:24px;box-shadow:var(--shadow);}
   .ic.ic-compact{padding:14px 18px;}
@@ -734,7 +736,7 @@ try{var __t=localStorage.getItem('tl_theme');if(__t!=='light'&&__t!=='dark'){__t
   <main class="landing-main">
     <section class="landing-hero">
       <div class="landing-hero-copy">
-        <h1>Every trade teaches something.</h1>
+        <h1>Every trade teaches something</h1>
         <p class="landing-hero-sub">Log it, review it, and trade the next one better.</p>
       </div>
     </section>
@@ -914,7 +916,7 @@ try{var __t=localStorage.getItem('tl_theme');if(__t!=='light'&&__t!=='dark'){__t
     <h2>7. Availability and &ldquo;as is&rdquo;</h2>
     <p>FzTrade is provided &ldquo;as is&rdquo;, without guarantees. We aim to keep it running, but the service may be interrupted, changed, or stopped at any time, and we are not liable for any loss from using it or from it being unavailable.</p>
     <h2>8. Third-party services</h2>
-    <p>FzTrade runs on third-party services: Google Firebase (sign-in and cloud storage), Google Fonts, and the Chart.js library, which is loaded from a public content network. Those services have their own terms and privacy policies.</p>
+    <p>FzTrade runs on third-party services: Google Firebase (sign-in and cloud storage), Google Fonts, the Chart.js library, which is loaded from a public content network, and TradingView, which powers the live price chart. Those services have their own terms and privacy policies.</p>
     <h2>9. Changes to the service and these terms</h2>
     <p>We may change FzTrade or these terms from time to time. If we do, the &ldquo;Last updated&rdquo; date above will change, and continued use of the service after a change means you accept the new terms.</p>
     <h2>10. Ending your use</h2>
@@ -944,7 +946,7 @@ try{var __t=localStorage.getItem('tl_theme');if(__t!=='light'&&__t!=='dark'){__t
     <h2>5. Who can see your journal</h2>
     <p>Only you. Your journal is private to your account. Nobody else using FzTrade can see your entries.</p>
     <h2>6. Third-party services</h2>
-    <p>FzTrade uses Google Firebase for sign-in and storage, Google Fonts for typefaces, and the Chart.js library loaded from a public content network. Those services may receive technical information such as your IP address when your browser loads them, under their own privacy policies.</p>
+    <p>FzTrade uses Google Firebase for sign-in and storage, Google Fonts for typefaces, the Chart.js library loaded from a public content network, and TradingView for the live price chart. Those services may receive technical information such as your IP address when your browser loads them, under their own privacy policies.</p>
     <h2>7. Storage on your device</h2>
     <p>FzTrade saves small preferences in your browser&rsquo;s local storage — theme, date range, and remembered trade defaults. These stay on your device and can be cleared by clearing your browser data. Your journal itself is stored in the cloud, not only in your browser.</p>
     <h2>8. Data retention and deletion</h2>
@@ -975,6 +977,7 @@ try{var __t=localStorage.getItem('tl_theme');if(__t!=='light'&&__t!=='dark'){__t
     <div class="nav-sec">Tools</div>
     <div class="nav-item" onclick="sv('sessions')" id="nav-sessions"><span class="nav-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Sessions &amp; News</div>
     <div class="nav-item" onclick="sv('report')" id="nav-report"><span class="nav-ic"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg></span>Daily Report</div>
+    <div class="nav-item" onclick="sv('livechart')" id="nav-livechart"><span class="nav-ic"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg></span>Live Chart</div>
     <div class="nav-sec">Account</div>
     <div class="nav-item" onclick="sv('settings')" id="nav-settings"><span class="nav-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.89a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87c.26.6.86 1.02 1.55 1.11H21a2 2 0 1 1 0 4h-.09c-.69.09-1.29.51-1.51 1.11Z"/></svg></span>Settings</div>
     </div>
@@ -1183,13 +1186,12 @@ try{var __t=localStorage.getItem('tl_theme');if(__t!=='light'&&__t!=='dark'){__t
         <div class="sc"><div class="sc-lbl">Avg Win</div><div class="sc-val g" id="as-aw">$0.00</div><div class="sc-sub">Average winning trade</div></div>
         <div class="sc"><div class="sc-lbl">Avg Loss</div><div class="sc-val r" id="as-al">$0.00</div><div class="sc-sub">Average losing trade</div></div>
         <div class="sc"><div class="sc-lbl">Largest Win</div><div class="sc-val g" id="as-bst">$0.00</div><div class="sc-sub">Best single trade</div></div>
-        <div class="sc"><div class="sc-lbl">Avg R</div><div class="sc-val a" id="as-avgR">—</div><div class="sc-sub">Avg return per unit risked</div></div>
+        <div class="sc"><div class="sc-lbl">Largest Loss</div><div class="sc-val r" id="as-wst">$0.00</div><div class="sc-sub">Worst single trade</div></div>
         <div class="sc"><div class="sc-lbl">Total Trades</div><div class="sc-val" id="as-total">0</div><div class="sc-sub">Closed trades in range</div></div>
       </div>
       <div class="ic" style="margin-bottom:14px;">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
-          <div class="it" style="margin-bottom:0;" id="daily-pnl-heading">DAILY P&amp;L</div>
-          <div id="daily-pnl-summary" style="font-size:12px;color:var(--text2);display:flex;align-items:center;"></div>
+          <div id="daily-pnl-summary" style="font-size:12px;color:var(--text2);display:flex;align-items:center;margin-left:auto;"></div>
         </div>
         <div class="an-chart-wrap"><canvas id="ch-day"></canvas></div>
         <div id="an-chart-empty" class="empty-s" style="display:none;"><div class="empty-i">◎</div><div style="font-size:12px;color:var(--text3)">No trades in this range yet — add a trade to see your curve.</div><button class="btn ba bsm" style="margin-top:14px;" onclick="openModal()">＋ Add Trade</button></div>
@@ -1441,36 +1443,56 @@ try{var __t=localStorage.getItem('tl_theme');if(__t!=='light'&&__t!=='dark'){__t
 
     <!-- SETTINGS -->
     <div class="view" id="view-settings">
-      <div class="ph"><div><div class="ptitle">Settings</div><div class="psub">Sync &amp; data</div></div></div>
+      <div class="ph"><div><div class="ptitle">Settings</div><div class="psub">Account, sync &amp; data</div></div></div>
       <div class="tc" style="padding:28px;max-width:580px;">
         <div class="ss">
-          <div class="ss-title">Account &amp; Sync</div>
+          <div class="ss-title">Your account</div>
+          <div class="ss-sub">Signed in as: <strong id="acct-email" style="color:var(--text)">—</strong><br>Sign-in method: <strong id="acct-provider" style="color:var(--text)">—</strong><br>Logging out won't delete your data — it stays in the cloud.</div>
+          <button class="btn bd" id="btn-logout" onclick="logOut()">Log Out</button>
+        </div>
+        <div class="div"></div>
+        <div class="ss">
+          <div class="ss-title">Sync</div>
           <div id="sync-mode-txt" style="font-size:12px;color:var(--text2);margin-bottom:14px;line-height:1.5;">Status: checking...</div>
           <div style="display:flex;gap:9px;flex-wrap:wrap;">
             <button class="btn ba" id="btn-reset" onclick="changePassword()">Send Password Reset Email</button>
             <button class="btn bg" id="btn-sync" onclick="forcePull()">Force Sync Now</button>
           </div>
+          <div id="reset-note" style="display:none;font-size:12px;color:var(--text2);margin-top:10px;">You signed in with Google — there is no password to reset.</div>
           <div id="sync-claim-wrap" style="margin-top:12px;padding:11px 14px;background:rgba(139,145,160,0.06);border-radius:8px;border:1px solid rgba(139,145,160,0.2);">
             <div id="sync-claim-txt" style="font-size:12px;color:var(--text2);line-height:1.6;">Sign in to sync your journal across devices.</div>
           </div>
         </div>
         <div class="div"></div>
         <div class="ss">
-          <div class="ss-title">Data Management</div>
-          <div class="ss-sub">Export a local backup or import data.</div>
+          <div class="ss-title">Your data</div>
+          <div class="ss-sub" id="settings-counts">—</div>
           <div style="display:flex;gap:9px;flex-wrap:wrap;">
             <button class="btn bg" onclick="exportData()">Export JSON</button>
             <button class="btn bg" onclick="document.getElementById('imp-f').click()">Import JSON</button>
-            <button class="btn bd" onclick="clearAll()">Clear All Data</button>
             <input type="file" id="imp-f" accept=".json" style="display:none" onchange="importData(event)">
           </div>
         </div>
         <div class="div"></div>
-        <div class="ss">
-          <div class="ss-title">Account</div>
-          <div class="ss-sub">Signed in as: <strong id="acct-email" style="color:var(--text)">—</strong><br>Logging out won't delete your data — it stays in the cloud.</div>
-          <button class="btn bd" id="btn-logout" onclick="logOut()">Log Out</button>
+        <div class="ss" style="border:1px solid rgba(255,77,109,0.45);border-radius:10px;padding:14px 16px;background:rgba(255,77,109,0.05);">
+          <div class="ss-title" style="color:var(--red);">Danger zone</div>
+          <div class="ss-sub">Clear All Data deletes every trade, note, daily report and calendar event from your journal, on all devices. This cannot be undone.</div>
+          <div id="clear-warn" style="display:none;margin-bottom:10px;padding:10px 12px;background:rgba(255,77,109,0.1);border:1px solid rgba(255,77,109,0.4);border-radius:8px;font-size:12px;color:var(--text);line-height:1.5;">Are you sure? This deletes <strong>everything</strong> in your journal. Export a backup first if you want to keep a copy. <button class="btn bg bsm" onclick="cancelClear()" style="margin-left:8px;">Cancel</button></div>
+          <button class="btn bd" id="btn-clear" onclick="clearAll()">Clear All Data</button>
         </div>
+        <div class="div"></div>
+        <div style="font-size:12px;color:var(--text3);text-align:center;line-height:1.8;">
+          <a href="#" onclick="showLegal('terms');return false;" style="color:var(--text2);">Terms of Use</a> &nbsp;·&nbsp; <a href="#" onclick="showLegal('privacy');return false;" style="color:var(--text2);">Privacy Policy</a> &nbsp;·&nbsp; <a href="mailto:dearmoennig@gmail.com" style="color:var(--text2);">Contact us</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- LIVE CHART -->
+    <div class="view" id="view-livechart">
+      <div class="ph"><div><div class="ptitle">Live Chart</div><div class="psub">Live prices from TradingView — display only, not connected to your journal</div></div></div>
+      <div class="tc" style="padding:16px;">
+        <div id="tv-widget" style="width:100%;"></div>
+        <div style="font-size:12px;color:var(--text3);margin-top:10px;line-height:1.5;">Chart by TradingView. Change the symbol inside the chart to view your other instruments (e.g. OANDA:SPX500, OANDA:US30, OANDA:UK100, OANDA:USDJPY). This is a price display only — it does not log trades or connect to any broker.</div>
       </div>
     </div>
   </div>
@@ -1811,6 +1833,9 @@ function setTheme(t){
   updateThemeButtons();
   // Charts and SVG rings read theme colours at render time — re-render them.
   try{const appEl=document.getElementById('app');if(appEl&&appEl.offsetParent!==null&&typeof renderStats==='function'){renderStats();renderAnalysis();}}catch(e){}
+  // The TradingView widget is built for one theme — rebuild it so it
+  // follows the app theme (only if it was already loaded).
+  try{if(typeof reloadLiveChart==='function') reloadLiveChart();}catch(e){}
 }
 function toggleTheme(){setTheme(currentTheme()==='light'?'dark':'light');}
 function initTheme(){
@@ -2223,6 +2248,16 @@ async function init(){
   // Populate settings account info
   const acctEl=document.getElementById('acct-email');
   if(acctEl) acctEl.textContent = currentUser ? currentUser.email : '—';
+  const provEl=document.getElementById('acct-provider');
+  if(provEl){
+    if(currentUser){
+      const provs=(currentUser.providerData||[]).map(p=>p.providerId);
+      const names=[];
+      if(provs.indexOf('google.com')!==-1) names.push('Google');
+      if(provs.indexOf('password')!==-1) names.push('Email & password');
+      provEl.textContent=names.length?names.join(' & '):'—';
+    } else provEl.textContent='—';
+  }
 
   // Start real-time listeners (Firestore). The app only opens after a
   // Firebase sign-in, so db and journalId are always set here.
@@ -2382,6 +2417,24 @@ function updSyncTxt(){
   if(navLogout) navLogout.style.display='';
   const btnLogout=document.getElementById('btn-logout');
   if(btnLogout) btnLogout.textContent='Log Out';
+  // Password reset only applies to email/password accounts: a Google-only
+  // account has no password to reset, so hide the button and say so.
+  const btnReset2=document.getElementById('btn-reset'),resetNote=document.getElementById('reset-note');
+  if(btnReset2&&resetNote){
+    const provs=(currentUser&&currentUser.providerData)?currentUser.providerData.map(p=>p.providerId):[];
+    const googleOnly=isCloud&&provs.length>0&&provs.indexOf('password')===-1;
+    btnReset2.style.display=googleOnly?'none':'';
+    resetNote.style.display=googleOnly?'block':'none';
+  }
+}
+
+// Settings "Your data" counts — from the in-memory collections, no new
+// data collection. Refreshed on every renderAll().
+function updSettingsCounts(){
+  const el=document.getElementById('settings-counts');
+  if(!el) return;
+  const n=(c,w)=>c+' '+w+(c===1?'':'s');
+  el.textContent=n(trades.length,'trade')+' · '+n(notes.length,'note')+' · '+n(news.length,'calendar event')+' · '+n(reports.length,'daily report');
 }
 
 async function changePassword(){
@@ -2685,7 +2738,7 @@ function renderNotes(){
 // ══════════════════════════════════════════════════════════════
 // RENDER ALL
 // ══════════════════════════════════════════════════════════════
-function renderAll(){renderStats();renderTrades();renderDashCal();renderWeekly();renderNotes();renderReports();}
+function renderAll(){renderStats();renderTrades();renderDashCal();renderWeekly();renderNotes();renderReports();updSettingsCounts();}
 function fmt(v,sign=false){const a=Math.abs(v).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',');if(sign)return(v>=0?'+$':'-$')+a;return(v>=0?'$':'-$')+a;}
 function grp(s){return String(s).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
 function fmtPrice(v){const p=String(v).split('.');p[0]=grp(p[0]);return '$'+p.join('.');}
@@ -3082,21 +3135,17 @@ function renderAnalysis(){
   const gw=ws.reduce((s,t)=>s+t.pnl,0),gl=Math.abs(ls2.reduce((s,t)=>s+t.pnl,0));
   const pf=gl?gw/gl:(gw>0?999:0),aw=ws.length?gw/ws.length:0,al=ls2.length?gl/ls2.length:0;
   const best=ws.length?Math.max(...ws.map(t=>t.pnl)):0;
+  const worst=ls2.length?Math.min(...ls2.map(t=>t.pnl)):0;
   const exp=ct.length?ct.reduce((s,t)=>s+t.pnl,0)/ct.length:0;
-  const rs=ct.map(t=>tradeR(t)).filter(r=>r!=null);
-  const avgR=rs.length?rs.reduce((a,b)=>a+b,0)/rs.length:null;
   el('as-wr',wr.toFixed(1)+'%');
   el('as-aw',fmt(aw,true)); el('as-al',fmt(-al,true));
-  el('as-bst',fmt(best,true));
+  el('as-bst',fmt(best,true)); el('as-wst',fmt(worst,true));
   el('as-pf',pf>99?'∞':pf.toFixed(2)); el('as-exp',fmt(exp,true));
-  el('as-avgR',avgR==null?'—':avgR.toFixed(2)+'R');
   el('as-total',String(ct.length));
   // Daily P&L — one chart, Y axis auto-scaled to the data in range.
   const dm2={},dcnt={},dwins={},dlosses={};
   ct.forEach(t=>{dm2[t.date]=(dm2[t.date]||0)+t.pnl;dcnt[t.date]=(dcnt[t.date]||0)+1;if(t.pnl>0)dwins[t.date]=(dwins[t.date]||0)+1;else if(t.pnl<0)dlosses[t.date]=(dlosses[t.date]||0)+1;});
   const dk=Object.keys(dm2).sort(),dv=dk.map(d=>+dm2[d].toFixed(2));
-  const headingEl=document.getElementById('daily-pnl-heading');
-  if(headingEl) headingEl.textContent='DAILY P&L — '+rangeLabel(dashRange).toUpperCase();
   const emptyEl=document.getElementById('an-chart-empty');
   const chartWrap=document.querySelector('#view-analysis .an-chart-wrap');
   if(charts.day) charts.day.destroy();
@@ -3113,10 +3162,20 @@ function renderAnalysis(){
     // enough days for them to fit without clutter (<=15).
     const cum=[];let runTot=0;dv.forEach(v=>{runTot+=v;cum.push(+runTot.toFixed(2));});
     const lo=Math.min(0,...dv,...cum),hi=Math.max(0,...dv,...cum),pad=Math.max(10,(hi-lo)*0.2);
-    const yMin=Math.floor(lo-pad),yMax=Math.ceil(hi+pad);
-    const step=Math.max(10,Math.round((yMax-yMin)/8/10)*10);
+    const rawLo=lo-pad,rawHi=hi+pad;
+    // Round y-axis steps only: pick the smallest step from a fixed list of
+    // round numbers that keeps the tick count at 8 intervals or fewer,
+    // then snap the bounds to step multiples so every tick is round
+    // ($50, $100, $500, $1,000, $1,500 … — never an odd step like $40).
+    const NICE_STEPS=[10,20,25,50,100,200,250,500,1000,1500,2000,2500,5000,10000,20000,25000,50000,100000];
+    let step=NICE_STEPS[NICE_STEPS.length-1];
+    for(const s of NICE_STEPS){if((rawHi-rawLo)/s<=8){step=s;break;}}
+    const yMin=Math.floor(rawLo/step)*step,yMax=Math.ceil(rawHi/step)*step;
     const showBarLabels=dk.length<=15;
-    if(dayCtx){charts.day=new Chart(dayCtx,{type:'bar',data:{labels:dk.map(d=>{const dt=new Date(d+'T00:00:00');return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][dt.getDay()]+' '+d.slice(5);}),datasets:[{label:'Daily P&L',data:dv,backgroundColor:dv.map(v=>v>=0?cssVar('--green')+'B3':cssVar('--red')+'B3'),borderWidth:0,borderRadius:3,maxBarThickness:48},{label:'Cumulative',data:cum,type:'line',borderColor:cssVar('--accent'),backgroundColor:'transparent',borderWidth:2,pointRadius:0,pointHoverRadius:4,tension:0.3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,position:'top',align:'end',labels:{color:cssVar('--text2'),font:{size:11},boxWidth:16}},tooltip:{callbacks:{label:ctx=>(ctx.dataset.label?ctx.dataset.label+': ':'')+fmt(ctx.parsed.y)}}},scales:{x:{ticks:{color:cssVar('--text3'),font:{size:11},maxRotation:45},grid:{display:false}},y:{min:yMin,max:yMax,ticks:{color:cssVar('--text3'),font:{size:11},stepSize:step,callback:v=>fmt(v)},grid:{color:cssVar('--line')}}}},plugins:[{id:'barValues',afterDatasetsDraw(c){if(!showBarLabels)return;const meta=c.getDatasetMeta(0);const ctx=c.ctx;ctx.save();ctx.font='700 10px '+getComputedStyle(document.body).fontFamily;ctx.textAlign='center';meta.data.forEach((bar,i)=>{const v=dv[i];if(!v)return;ctx.fillStyle=v>=0?cssVar('--green'):cssVar('--red');ctx.fillText(fmt(v,true),bar.x,v>=0?bar.y-4:bar.y+12);});ctx.restore();}}]});}
+    // Candle wick lengths (px) per day, filled by the wick plugin so the
+    // value labels can sit just beyond the wick tip.
+    const wickLens=dv.map(()=>0);
+    if(dayCtx){charts.day=new Chart(dayCtx,{type:'bar',data:{labels:dk.map(d=>{const dt=new Date(d+'T00:00:00');return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][dt.getDay()]+' '+d.slice(5);}),datasets:[{label:'Daily P&L',data:dv,backgroundColor:dv.map(v=>v>=0?cssVar('--green')+'B3':cssVar('--red')+'B3'),borderWidth:0,borderRadius:3,maxBarThickness:48},{label:'Cumulative',data:cum,type:'line',borderColor:cssVar('--accent'),backgroundColor:'transparent',borderWidth:2,pointRadius:0,pointHoverRadius:4,tension:0.3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,position:'top',align:'end',labels:{color:cssVar('--text2'),font:{size:11},boxWidth:16}},tooltip:{callbacks:{label:ctx=>(ctx.dataset.label?ctx.dataset.label+': ':'')+fmt(ctx.parsed.y)}}},scales:{x:{ticks:{color:cssVar('--text3'),font:{size:11},maxRotation:45},grid:{display:false}},y:{min:yMin,max:yMax,ticks:{color:cssVar('--text3'),font:{size:11},stepSize:step,callback:v=>fmt(v)},grid:{color:cssVar('--line')}}}},plugins:[{id:'candleWicks',afterDatasetsDraw(c){const meta=c.getDatasetMeta(0);const ctx=c.ctx;ctx.save();ctx.lineWidth=2;meta.data.forEach((bar,i)=>{const v=dv[i];if(!v){wickLens[i]=0;return;}const body=Math.abs(bar.y-bar.base);const w=Math.max(4,Math.min(12,body*0.2));wickLens[i]=w;const tip=bar.y;ctx.strokeStyle=v>=0?cssVar('--green'):cssVar('--red');ctx.beginPath();if(v>=0){ctx.moveTo(bar.x,tip-w);ctx.lineTo(bar.x,tip);}else{ctx.moveTo(bar.x,tip);ctx.lineTo(bar.x,tip+w);}ctx.stroke();});ctx.restore();}},{id:'barValues',afterDatasetsDraw(c){if(!showBarLabels)return;const meta=c.getDatasetMeta(0);const ctx=c.ctx;ctx.save();ctx.font='700 10px '+getComputedStyle(document.body).fontFamily;ctx.textAlign='center';meta.data.forEach((bar,i)=>{const v=dv[i];if(!v)return;const w=wickLens[i]||0;const txt=fmt(v,true),tx=bar.x,ty=v>=0?bar.y-w-4:bar.y+w+12;ctx.strokeStyle=currentTheme()==='light'?'rgba(255,255,255,0.9)':'rgba(24,26,36,0.9)';ctx.lineWidth=4;ctx.lineJoin='round';ctx.strokeText(txt,tx,ty);ctx.fillStyle=v>=0?cssVar('--green'):cssVar('--red');ctx.fillText(txt,tx,ty);});ctx.restore();}}]});}
   }
   const tot30=dv.reduce((a,b)=>a+b,0),profitDays=dv.filter(v=>v>0).length,lossDays=dv.filter(v=>v<0).length;
   const sumEl=document.getElementById('daily-pnl-summary');
@@ -3459,12 +3518,49 @@ function sv(n){
   closeSB();
   if(n==='dashboard') setTimeout(renderEquityCurve,80);
   if(n==='analysis') setTimeout(renderAnalysis,80);
+  if(n==='livechart') setTimeout(loadLiveChart,80);
   if(n==='sessions'){updSess();renderNews();}
   if(n==='notebook') renderNotes();
   if(n==='report'){renderReports();loadReportDay();}
 }
 function togSB(){document.getElementById('sidebar').classList.toggle('open');document.getElementById('ol-bg').classList.toggle('open');}
 function closeSB(){document.getElementById('sidebar').classList.remove('open');document.getElementById('ol-bg').classList.remove('open');}
+
+// ══════════════════════════════════════════════════════════════
+// LIVE CHART (TradingView Advanced Real-Time Chart widget)
+// Free script embed — no API key. Price display only: it does not log
+// trades, sync data, or connect to any broker.
+// ══════════════════════════════════════════════════════════════
+let tvLoaded=false;
+function loadLiveChart(){
+  const box=document.getElementById('tv-widget');
+  if(!box||tvLoaded) return;
+  tvLoaded=true;
+  const s=document.createElement('script');
+  s.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
+  s.async=true;
+  s.textContent=JSON.stringify({autosize:true,symbol:'OANDA:HK33',interval:'15',timezone:'Asia/Singapore',theme:currentTheme()==='light'?'light':'dark',style:'1',locale:'en',allow_symbol_change:true,hide_side_toolbar:false,support_host:'https://www.tradingview.com'});
+  // If the widget script itself can't load (e.g. no connection), say so
+  // instead of leaving an empty box.
+  s.onerror=()=>{
+    const b=document.getElementById('tv-widget');
+    if(b&&!b.querySelector('iframe')){
+      const d=document.createElement('div');
+      d.style.cssText='display:flex;align-items:center;justify-content:center;height:100%;font-size:12px;color:var(--text3);text-align:center;padding:24px;line-height:1.6;';
+      d.textContent='Live chart could not load — check your connection, then come back to this page to try again.';
+      b.appendChild(d);
+    }
+  };
+  box.appendChild(s);
+}
+function reloadLiveChart(){
+  const box=document.getElementById('tv-widget');
+  if(!box||!tvLoaded) return;
+  box.innerHTML='';
+  tvLoaded=false;
+  const view=document.getElementById('view-livechart');
+  if(view&&view.classList.contains('active')) loadLiveChart();
+}
 
 // ══════════════════════════════════════════════════════════════
 // DATA MANAGEMENT
@@ -3500,9 +3596,27 @@ function logOut(){
   }
 }
 
+// Clear All Data — in-app two-tap confirm, no native confirm().
+// First tap only arms the warning; nothing is deleted until the second tap.
+let clearArmed=false;
 async function clearAll(){
-  if(!confirm('Delete ALL data? Cannot be undone.'))return;
+  const warn=document.getElementById('clear-warn'),btn=document.getElementById('btn-clear');
+  if(!clearArmed){
+    clearArmed=true;
+    if(warn) warn.style.display='block';
+    if(btn) btn.textContent='Yes, delete everything';
+    return;
+  }
+  clearArmed=false;
+  if(warn) warn.style.display='none';
+  if(btn) btn.textContent='Clear All Data';
   trades=[];news=[];notes=[];reports=[];await save();renderAll();toast('All data cleared','success');
+}
+function cancelClear(){
+  clearArmed=false;
+  const warn=document.getElementById('clear-warn'),btn=document.getElementById('btn-clear');
+  if(warn) warn.style.display='none';
+  if(btn) btn.textContent='Clear All Data';
 }
 
 // ══════════════════════════════════════════════════════════════
