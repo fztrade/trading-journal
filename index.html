@@ -135,6 +135,9 @@
   .landing-nav-login{background:var(--accent-btn);color:#fff;border:none;border-radius:8px;font-family:var(--sans);font-size:12px;font-weight:600;padding:9px 16px;cursor:pointer;}
   .landing-nav-signup{background:var(--accent-btn);color:#fff;border:none;border-radius:8px;font-family:var(--sans);font-size:12px;font-weight:600;padding:9px 16px;cursor:pointer;}
   .landing-nav-signup:hover{opacity:0.88;}
+  /* Landing nav buttons (theme / Create account / Log In): one size —
+     same height, padding, font and radius on every screen. */
+  .landing-theme-btn,.landing-nav-signup,.landing-nav-login{display:inline-flex;align-items:center;justify-content:center;text-align:center;font-size:12px;font-weight:600;line-height:16px;padding:9px 16px;border-radius:8px;min-height:36px;}
   .landing-main{max-width:1080px;margin:0 auto;padding:0 24px 40px;}
   .landing-hero{text-align:center;padding:36px 0 32px;}
   .landing-hero-copy{max-width:960px;margin:0 auto;}
@@ -237,7 +240,7 @@
     .landing-nav{padding:12px 0;}
     .landing-nav-in{padding:0 16px;gap:10px;}
     .landing-nav-links{gap:10px;}
-    .landing-theme-btn,.landing-nav-signup,.landing-nav-login{padding:8px 12px;}
+    .landing-theme-btn,.landing-nav-signup,.landing-nav-login{padding:8px 12px;min-height:52px;}
     .landing-footer{padding:28px 16px 36px;}
     .landing-nav-links a{display:none;}
     .landing-hero{padding:28px 0 24px;}
@@ -402,7 +405,7 @@
   .cal-dow-row{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:3px;}
   .cal-dow{text-align:center;font-size:12px;color:var(--text3);padding:4px 0;letter-spacing:0.06em;text-transform:uppercase;}
   .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;}
-  .cd{height:78px;border-radius:10px;display:flex;flex-direction:column;padding:8px 10px;border:1px solid transparent;cursor:default;transition:border-color 0.15s;}
+  .cd{min-height:78px;border-radius:10px;display:flex;flex-direction:column;padding:8px 10px;border:1px solid transparent;cursor:default;transition:border-color 0.15s;overflow:hidden;}
   .cd.empty{background:var(--bg);}
   .cd.no-trade{background:var(--cal-empty);border-color:var(--border);}
   .cd.wknd{background:var(--hover);border-color:var(--border);}
@@ -595,7 +598,20 @@
     .sg{grid-template-columns:repeat(2,1fr);gap:12px;}
     .sc{padding:14px;}
     .sc-val{font-size:15px;}
-    .cd{height:56px;}
+    /* Dashboard calendar on phones: cells grow to fit their text instead
+       of a fixed 56px box, with smaller type so big figures (+$1,500,
+       -$1,000) and the trade count stay inside the cell. The grid is
+       given a minimum width and scrolls sideways inside its card (same
+       pattern as the landing sample calendar): 7 columns cannot show a
+       full "+$1,500" at a readable size in ~42px cells, so the calendar
+       keeps readable type and the user swipes to reach Saturday. */
+    #view-dashboard .cal-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+    #view-dashboard .cal-wrap .cal-dow-row,#view-dashboard .cal-wrap .cal-grid{min-width:430px;}
+    .cd{min-height:64px;padding:6px 5px;}
+    .cd .dn{font-size:11px;line-height:1.3;}
+    .cd .dp{font-size:10px;line-height:1.3;white-space:nowrap;letter-spacing:-0.3px;}
+    .cd .dp.dp-sm{font-size:9px;}
+    .cd .dtc{font-size:9px;line-height:1.3;white-space:nowrap;}
     .cr{grid-template-columns:1fr;}.sg{grid-template-columns:repeat(2,1fr);}
     .fg{grid-template-columns:1fr;}.ph{gap:12px;flex-wrap:wrap;}
     .cd{height:54px;padding:5px 6px;}.cd .dp{font-size:12px;}
@@ -1491,8 +1507,20 @@ try{var __t=localStorage.getItem('tl_theme');if(__t!=='light'&&__t!=='dark'){__t
     <div class="view" id="view-livechart">
       <div class="ph"><div><div class="ptitle">Live Chart</div><div class="psub">Live prices from TradingView — display only, not connected to your journal</div></div></div>
       <div class="tc" style="padding:16px;">
+        <div class="range-row" id="tv-chips" style="margin-bottom:12px;">
+          <button class="range-pill active" data-tv-symbol="INDEX:HSI" onclick="setTvSymbol('INDEX:HSI',this)">HSI</button>
+          <button class="range-pill" data-tv-symbol="XAUUSD" onclick="setTvSymbol('XAUUSD',this)">Gold</button>
+          <button class="range-pill" data-tv-symbol="XAGUSD" onclick="setTvSymbol('XAGUSD',this)">Silver</button>
+          <button class="range-pill" data-tv-symbol="BTCUSD" onclick="setTvSymbol('BTCUSD',this)">Bitcoin</button>
+          <button class="range-pill" data-tv-symbol="SPX" onclick="setTvSymbol('SPX',this)">S&amp;P 500</button>
+          <button class="range-pill" data-tv-symbol="DJI" onclick="setTvSymbol('DJI',this)">Dow</button>
+          <button class="range-pill" data-tv-symbol="NDX" onclick="setTvSymbol('NDX',this)">Nasdaq</button>
+          <button class="range-pill" data-tv-symbol="UKX" onclick="setTvSymbol('UKX',this)">FTSE</button>
+          <button class="range-pill" data-tv-symbol="USDJPY" onclick="setTvSymbol('USDJPY',this)">USD/JPY</button>
+          <button class="range-pill" data-tv-symbol="EURUSD" onclick="setTvSymbol('EURUSD',this)">EUR/USD</button>
+        </div>
         <div id="tv-widget" style="width:100%;"></div>
-        <div style="font-size:12px;color:var(--text3);margin-top:10px;line-height:1.5;">Chart by TradingView. Change the symbol inside the chart to view your other instruments (e.g. OANDA:SPX500, OANDA:US30, OANDA:UK100, OANDA:USDJPY). This is a price display only — it does not log trades or connect to any broker.</div>
+        <div style="font-size:12px;color:var(--text3);margin-top:10px;line-height:1.5;">Chart by TradingView. Tap a chip above to switch between HSI, Gold, Silver, Bitcoin, US stocks and forex — or change the symbol inside the chart. This is a price display only — it does not log trades or connect to any broker.</div>
       </div>
     </div>
   </div>
@@ -2925,11 +2953,12 @@ function _renderCalInto(gridId,sumId){
     const ds=`${calY}-${String(calM+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
     const pnl=dm[ds],cnt=dc[ds]||0,dow=new Date(calY,calM,d).getDay();
     const wknd=dow===0||dow===6,ht=pnl!==undefined;
+    const plTxt=ht?`${pnl>=0?'+':''}$${grp(Math.abs(pnl).toFixed(0))}`:'';
     const lvl=ht&&maxAbs>0?(Math.abs(pnl)/maxAbs<0.34?1:Math.abs(pnl)/maxAbs<0.67?2:3):1;
     let cls=ht?(pnl>=0?'win'+lvl:'loss'+lvl):(wknd?'wknd':'no-trade');
     if(ds===today) cls+=' today';
     if(ht) cls+=' ht';
-    h+=`<div class="cd ${cls}"><div class="dn">${d}</div>${ht?`<div class="dp">${pnl>=0?'+':''}$${grp(Math.abs(pnl).toFixed(0))}</div><div class="dtc">${cnt} trade${cnt!==1?'s':''}</div>`:''}</div>`;
+    h+=`<div class="cd ${cls}"><div class="dn">${d}</div>${ht?`<div class="dp${plTxt.length>=8?' dp-sm':''}">${plTxt}</div><div class="dtc">${cnt} trade${cnt!==1?'s':''}</div>`:''}</div>`;
   }
   grid.innerHTML=h;
   const mt=closedTrades().filter(t=>t.date.startsWith(`${calY}-${String(calM+1).padStart(2,'0')}`));
@@ -3528,30 +3557,75 @@ function closeSB(){document.getElementById('sidebar').classList.remove('open');d
 
 // ══════════════════════════════════════════════════════════════
 // LIVE CHART (TradingView Advanced Real-Time Chart widget)
-// Free script embed — no API key. Price display only: it does not log
+// Free widget, no API key — loaded through the official tv.js
+// library (https://s3.tradingview.com/tv.js) and built with
+// new TradingView.widget(...). Price display only: it does not log
 // trades, sync data, or connect to any broker.
+// (The earlier build injected the embed script with its JSON config
+// as the script tag's text — that created an iframe that stayed
+// blank, and its symbol did not exist on TradingView. Both are fixed
+// here: tv.js + the exchange index INDEX:HSI, no broker in the name.)
 // ══════════════════════════════════════════════════════════════
-let tvLoaded=false;
+let tvLoaded=false;   // the widget has been created inside #tv-widget
+let tvLoading=false;  // tv.js is on its way — don't append it twice
+let tvSymbol='INDEX:HSI'; // currently selected instrument (chip); HSI on first open
+function tvWidgetConfig(){
+  return {autosize:true,symbol:tvSymbol,interval:'15',timezone:'Asia/Singapore',theme:currentTheme()==='light'?'light':'dark',style:'1',locale:'en',allow_symbol_change:true,hide_side_toolbar:false,support_host:'https://www.tradingview.com',container_id:'tv-widget'};
+}
+// Tap a chip above the chart: rebuild the widget with that instrument.
+// The chart's own symbol search keeps working — chips are shortcuts,
+// not a two-way binding, so changing the symbol inside the chart does
+// not move the active chip.
+function markTvChip(sym){
+  document.querySelectorAll('#tv-chips .range-pill').forEach(b=>b.classList.toggle('active',b.dataset.tvSymbol===sym));
+}
+function setTvSymbol(sym,btn){
+  if(!sym) return;
+  if(sym===tvSymbol){markTvChip(sym);return;}
+  tvSymbol=sym;
+  markTvChip(sym);
+  reloadLiveChart(); // no-op until the widget has loaded; the next build uses tvSymbol
+}
+function tvShowLoadError(){
+  const b=document.getElementById('tv-widget');
+  if(!b||b.querySelector('iframe')||b.querySelector('.tv-load-error')) return;
+  const d=document.createElement('div');
+  d.className='tv-load-error';
+  d.style.cssText='display:flex;align-items:center;justify-content:center;height:100%;font-size:12px;color:var(--text3);text-align:center;padding:24px;line-height:1.6;';
+  d.textContent='Live chart could not load — check your connection, then come back to this page to try again.';
+  b.appendChild(d);
+}
+function createTvWidget(){
+  const box=document.getElementById('tv-widget');
+  if(!box||!window.TradingView||!window.TradingView.widget) return;
+  try{
+    const oldErr=box.querySelector('.tv-load-error');
+    if(oldErr) oldErr.remove();
+    new window.TradingView.widget(tvWidgetConfig());
+    tvLoaded=true;
+  }catch(e){tvShowLoadError();}
+}
 function loadLiveChart(){
   const box=document.getElementById('tv-widget');
-  if(!box||tvLoaded) return;
-  tvLoaded=true;
+  if(!box||tvLoaded||tvLoading) return;
+  // tv.js already there (e.g. after a theme rebuild) — build at once.
+  if(window.TradingView&&window.TradingView.widget){createTvWidget();return;}
+  tvLoading=true;
   const s=document.createElement('script');
-  s.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
+  s.src='https://s3.tradingview.com/tv.js';
   s.async=true;
-  s.textContent=JSON.stringify({autosize:true,symbol:'OANDA:HK33',interval:'15',timezone:'Asia/Singapore',theme:currentTheme()==='light'?'light':'dark',style:'1',locale:'en',allow_symbol_change:true,hide_side_toolbar:false,support_host:'https://www.tradingview.com'});
-  // If the widget script itself can't load (e.g. no connection), say so
-  // instead of leaving an empty box.
-  s.onerror=()=>{
-    const b=document.getElementById('tv-widget');
-    if(b&&!b.querySelector('iframe')){
-      const d=document.createElement('div');
-      d.style.cssText='display:flex;align-items:center;justify-content:center;height:100%;font-size:12px;color:var(--text3);text-align:center;padding:24px;line-height:1.6;';
-      d.textContent='Live chart could not load — check your connection, then come back to this page to try again.';
-      b.appendChild(d);
-    }
+  s.onload=()=>{
+    tvLoading=false;
+    if(window.TradingView&&window.TradingView.widget){
+      const v=document.getElementById('view-livechart');
+      // Only build while the view is showing — the widget sizes itself
+      // to its container, which is hidden otherwise. A later open
+      // takes the fast path above and builds then.
+      if(v&&v.classList.contains('active')) createTvWidget();
+    }else tvShowLoadError();
   };
-  box.appendChild(s);
+  s.onerror=()=>{tvLoading=false;tvShowLoadError();};
+  document.head.appendChild(s);
 }
 function reloadLiveChart(){
   const box=document.getElementById('tv-widget');
