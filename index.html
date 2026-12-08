@@ -615,7 +615,7 @@
   input[type="date"]::-webkit-datetime-edit,input[type="time"]::-webkit-datetime-edit{line-height:1.2;padding:0;}
   input[type="date"]::-webkit-datetime-edit-fields-wrapper,input[type="time"]::-webkit-datetime-edit-fields-wrapper{padding:0;}
   input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date-and-time-value{text-align:left;min-height:0;line-height:1.2;}
-  input[type="date"]::-webkit-calendar-picker-indicator,input[type="time"]::-webkit-calendar-picker-indicator{opacity:0.55;cursor:pointer;}
+  input[type="date"]::-webkit-calendar-picker-indicator,input[type="time"]::-webkit-calendar-picker-indicator{display:none;}
   .n-add-grid input[type="date"],.n-add-grid input[type="time"]{height:40px;min-height:40px;max-height:40px;}
   .n-add-lbl{display:block;font-size:12px;color:var(--text3);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:3px;}
   @media(max-width:960px){.hide-sm{display:none;}}
@@ -1560,16 +1560,9 @@ try{var __t=localStorage.getItem('tl_theme');if(__t!=='light'&&__t!=='dark'){__t
       <div class="ph"><div><div class="ptitle">Replay</div><div class="psub">Practice on real history — daily candles, one bar at a time. Simulated trades only, kept separate from your real journal.</div></div></div>
       <div class="tc" style="padding:16px;">
         <div class="range-row" id="rp-chips" style="margin-bottom:12px;">
-          <button class="range-pill active" data-rp-label="HSI" onclick="setRpSymbol('HSI',this)">HSI</button>
-          <button class="range-pill" data-rp-label="Gold" onclick="setRpSymbol('Gold',this)">Gold</button>
-          <button class="range-pill" data-rp-label="Silver" onclick="setRpSymbol('Silver',this)">Silver</button>
+          <button class="range-pill active" data-rp-label="Gold" onclick="setRpSymbol('Gold',this)">Gold</button>
           <button class="range-pill" data-rp-label="Bitcoin" onclick="setRpSymbol('Bitcoin',this)">Bitcoin</button>
-          <button class="range-pill" data-rp-label="S&amp;P 500" onclick="setRpSymbol('S&amp;P 500',this)">S&amp;P 500</button>
-          <button class="range-pill" data-rp-label="Dow" onclick="setRpSymbol('Dow',this)">Dow</button>
           <button class="range-pill" data-rp-label="Nasdaq" onclick="setRpSymbol('Nasdaq',this)">Nasdaq</button>
-          <button class="range-pill" data-rp-label="FTSE" onclick="setRpSymbol('FTSE',this)">FTSE</button>
-          <button class="range-pill" data-rp-label="USD/JPY" onclick="setRpSymbol('USD/JPY',this)">USD/JPY</button>
-          <button class="range-pill" data-rp-label="EUR/USD" onclick="setRpSymbol('EUR/USD',this)">EUR/USD</button>
         </div>
         <div class="rp-ctl">
           <div><label>Start date</label><input type="date" id="rp-start-date"></div>
@@ -3635,7 +3628,7 @@ function sv(n){
   closeSB();
   if(n==='dashboard') setTimeout(renderEquityCurve,80);
   if(n==='analysis') setTimeout(renderAnalysis,80);
-  if(n==='replay') setTimeout(()=>{initRpDate();renderReplay();},80);
+  if(n==='replay') setTimeout(()=>{initRpDate();renderReplay(); if(!rpActive&&!rpCandles.length) startReplay();},80);
   if(n==='sessions'){updSess();renderNews();}
   if(n==='notebook') renderNotes();
   if(n==='report'){renderReports();loadReportDay();}
@@ -3657,13 +3650,10 @@ function closeSB(){document.getElementById('sidebar').classList.remove('open');d
 // only; the replay trades themselves persist like real trades.
 // ══════════════════════════════════════════════════════════════
 const RP_INSTRUMENTS=[
-  {label:'HSI',yahoo:'^HSI'},{label:'Gold',yahoo:'GC=F'},{label:'Silver',yahoo:'SI=F'},
-  {label:'Bitcoin',yahoo:'BTC-USD'},{label:'S&P 500',yahoo:'^GSPC'},{label:'Dow',yahoo:'^DJI'},
-  {label:'Nasdaq',yahoo:'^IXIC'},{label:'FTSE',yahoo:'^FTSE'},{label:'USD/JPY',yahoo:'JPY=X'},
-  {label:'EUR/USD',yahoo:'EURUSD=X'}
+  {label:'Gold',yahoo:'GC=F'},{label:'Bitcoin',yahoo:'BTC-USD'},{label:'Nasdaq',yahoo:'^IXIC'}
 ];
-let rpLabel='HSI', rpCandles=[], rpPos=-1, rpStartIdx=0, rpCtxStart=0, rpActive=false, rpTimer=null, rpSide='Long', rpDateSet=false;
-function rpYahooSym(){const f=RP_INSTRUMENTS.find(x=>x.label===rpLabel);return f?f.yahoo:'^HSI';}
+let rpLabel='Gold', rpCandles=[], rpPos=-1, rpStartIdx=0, rpCtxStart=0, rpActive=false, rpTimer=null, rpSide='Long', rpDateSet=false, rpRunId=0;
+function rpYahooSym(){const f=RP_INSTRUMENTS.find(x=>x.label===rpLabel);return f?f.yahoo:'GC=F';}
 function rpFetchTimeout(url,ms){return Promise.race([fetch(url),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout after '+(ms/1000)+'s')),ms))]);}
 function rpParseYahoo(j){
   const res=j&&j.chart&&j.chart.result&&j.chart.result[0]; if(!res) return null;
@@ -3676,16 +3666,37 @@ function rpParseYahoo(j){
   }
   return out;
 }
+let rpLastErrors=[];
+function rpShortErr(e){
+  if(e instanceof SyntaxError) return 'bad data (not price data)';
+  const m=(e&&e.message?e.message:'load failed');
+  if(/Failed to fetch|NetworkError|Load failed/i.test(m)) return 'no response — offline or blocked by the browser';
+  return m;
+}
 async function rpLoadCandles(){
-  const url='https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(rpYahooSym())+'?range=2y&interval=1d';
+  // Route order, tested live with curl on 8 Dec 2026 (browser-like headers):
+  // direct Yahoo is fast (0.8s, 492 candles) but sends no CORS header, so a
+  // browser blocks it; query2 is the same data on the twin host; allorigins
+  // /raw works but is slow (~15s, hence the 30s timeout) and /get is flaky
+  // (HTTP 500 once, then 200). Dead ends, NOT used: codetabs (HTTP 521),
+  // Stooq (JS bot-check wall, fetch cannot pass it), corsproxy.io (needs a
+  // key), api.cors.lol (rate-limited). No route needs a key or a login.
+  const yahooUrl='https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(rpYahooSym())+'?range=2y&interval=1d';
   const attempts=[
-    async()=>{const r=await rpFetchTimeout(url,12000); if(!r.ok) throw new Error('Yahoo HTTP '+r.status); return rpParseYahoo(await r.json());},
-    async()=>{const r=await rpFetchTimeout('https://api.allorigins.win/raw?url='+encodeURIComponent(url),15000); if(!r.ok) throw new Error('proxy HTTP '+r.status); return rpParseYahoo(await r.json());},
-    async()=>{const r=await rpFetchTimeout('https://api.allorigins.win/get?url='+encodeURIComponent(url),15000); if(!r.ok) throw new Error('proxy HTTP '+r.status); const j=await r.json(); return rpParseYahoo(JSON.parse(j.contents));}
+    {name:'Yahoo direct',run:async()=>{const r=await rpFetchTimeout(yahooUrl,10000); if(!r.ok) throw new Error('HTTP '+r.status); return rpParseYahoo(await r.json());}},
+    {name:'Yahoo direct (query2)',run:async()=>{const r=await rpFetchTimeout(yahooUrl.replace('query1.','query2.'),10000); if(!r.ok) throw new Error('HTTP '+r.status); return rpParseYahoo(await r.json());}},
+    {name:'allorigins /raw',run:async()=>{const r=await rpFetchTimeout('https://api.allorigins.win/raw?url='+encodeURIComponent(yahooUrl),30000); if(!r.ok) throw new Error('HTTP '+r.status); return rpParseYahoo(await r.json());}},
+    {name:'allorigins /get',run:async()=>{const r=await rpFetchTimeout('https://api.allorigins.win/get?url='+encodeURIComponent(yahooUrl),20000); if(!r.ok) throw new Error('HTTP '+r.status); const j=await r.json(); if(!j||typeof j.contents!=='string') throw new Error('bad proxy reply'); return rpParseYahoo(JSON.parse(j.contents));}}
   ];
-  let lastErr=null;
-  for(const a of attempts){ try{ const c=await a(); if(c&&c.length>=10) return c; lastErr=new Error('not enough candles'); }catch(e){ lastErr=e; } }
-  throw lastErr||new Error('Could not load price data');
+  rpLastErrors=[];
+  for(const a of attempts){
+    try{
+      const c=await a.run();
+      if(c&&c.length>=10) return c;
+      rpLastErrors.push({route:a.name,reason:'too few candles ('+(c?c.length:0)+')'});
+    }catch(e){ rpLastErrors.push({route:a.name,reason:rpShortErr(e)}); }
+  }
+  const err=new Error('Could not load price data'); err.details=rpLastErrors; throw err;
 }
 function rpFmt(v){return grp(String(Math.round(v*10000)/10000));}
 function rpSetStatus(t){const e=document.getElementById('rp-status'); if(e) e.textContent=t;}
@@ -3742,27 +3753,37 @@ function setRpSymbol(label,btn){
   rpCandles=[]; rpPos=-1; rpActive=false;
   if(charts.rp){charts.rp.destroy();charts.rp=null;}
   rpSetButtons(false);
-  rpSetStatus('Pick a start date and press Start replay to practice '+label+'.');
   rpUpdateInfo(); renderReplay();
+  startReplay();
+}
+function rpSetErrorStatus(e){
+  const el=document.getElementById('rp-status'); if(!el) return;
+  const rows=(e&&e.details&&e.details.length?e.details:[{route:'price data',reason:(e&&e.message?e.message:'load failed')}]);
+  el.innerHTML='Could not load price data — check your connection and try again.<br>'+rows.map(function(r){return '• '+r.route+' — '+r.reason;}).join('<br>');
 }
 async function startReplay(){
+  // A newer start (chip tap / re-open) supersedes an older load in flight:
+  // the older run's result is discarded so a stale instrument never wins.
+  const myRun=++rpRunId;
   const dv=document.getElementById('rp-start-date').value;
   rpStopPlay();
   rpSetStatus('Loading '+rpLabel+' history…');
-  try{
-    const all=await rpLoadCandles();
-    let startIdx=0;
-    if(dv){ startIdx=all.findIndex(function(c){return c.date>=dv;}); if(startIdx<0) startIdx=all.length-1; }
-    else { startIdx=Math.max(0,all.length-61); }
-    if(all.length-startIdx<5){ rpSetStatus('Not enough history after that date — pick an earlier start date.'); return; }
-    rpCandles=all; rpStartIdx=startIdx; rpCtxStart=Math.max(0,startIdx-20); rpPos=startIdx; rpActive=true;
-    rpDrawChart(); rpUpdateInfo(); renderReplay();
-    rpSetButtons(true);
-    rpSetStatus('Replaying '+rpLabel+' from '+all[startIdx].date+' — the future is hidden. Reveal bars one at a time or press Play.');
-  }catch(e){
+  let all;
+  try{ all=await rpLoadCandles(); }
+  catch(e){
+    if(myRun!==rpRunId) return;
     rpCandles=[]; rpPos=-1; rpActive=false; rpDrawChart(); rpUpdateInfo(); rpSetButtons(false);
-    rpSetStatus('Could not load price data — check your connection and try again. ('+(e&&e.message?e.message:'load failed')+')');
+    rpSetErrorStatus(e); return;
   }
+  if(myRun!==rpRunId) return;
+  let startIdx=0;
+  if(dv){ startIdx=all.findIndex(function(c){return c.date>=dv;}); if(startIdx<0) startIdx=all.length-1; }
+  else { startIdx=Math.max(0,all.length-61); }
+  if(all.length-startIdx<5){ rpSetStatus('Not enough history after that date — pick an earlier start date.'); return; }
+  rpCandles=all; rpStartIdx=startIdx; rpCtxStart=Math.max(0,startIdx-20); rpPos=startIdx; rpActive=true;
+  rpDrawChart(); rpUpdateInfo(); renderReplay();
+  rpSetButtons(true);
+  rpSetStatus('Replaying '+rpLabel+' from '+all[startIdx].date+' — the future is hidden. Reveal bars one at a time or press Play.');
 }
 function rpNext(){
   if(!rpActive||rpPos<0) return;
