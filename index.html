@@ -407,15 +407,15 @@
   td{padding:13px 16px;font-size:12px;border-bottom:1px solid var(--line);vertical-align:middle;}
   tr:last-child td{border-bottom:none;}
   tr:hover td{background:var(--hover);}
-  .tm{font-family:var(--sans);font-size:12px;}
+  .tm{font-family:var(--sans);font-size:12px;white-space:nowrap;}
   .badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:700;letter-spacing:0.05em;}
   .bl{background:var(--green2);color:var(--green);}
   .bs{background:var(--red2);color:var(--red);}
   .bw{background:var(--green2);color:var(--green);}
   .blo{background:var(--red2);color:var(--red);}
   .bbe{background:rgba(139,145,160,0.15);color:var(--text2);}
-  .pp{color:var(--green);font-family:var(--sans);font-size:12px;}
-  .pn{color:var(--red);font-family:var(--sans);font-size:12px;}
+  .pp{color:var(--green);font-family:var(--sans);font-size:12px;white-space:nowrap;}
+  .pn{color:var(--red);font-family:var(--sans);font-size:12px;white-space:nowrap;}
 
   /* BUTTONS */
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;border-radius:10px;font-family:var(--sans);font-size:12px;font-weight:600;cursor:pointer;border:none;transition:all 0.15s;}
@@ -2432,7 +2432,7 @@ function startFirestoreListeners(){
 
   // Listen to all 4 collections in real-time
   const collections=[
-    {name:'trades', arr:()=>trades, setter:v=>{trades=v;}},
+    {name:'trades', arr:()=>trades, setter:v=>{trades=sortTradesNewest(v);}},
     {name:'news',   arr:()=>news,   setter:v=>{news=v;}},
     {name:'notes',  arr:()=>notes,  setter:v=>{notes=v;}},
     {name:'reports',arr:()=>reports,setter:v=>{reports=v;}},
@@ -2609,6 +2609,10 @@ async function testConn(){
 // keep that stored pnl and are never recalculated.
 // ══════════════════════════════════════════════════════════════
 function numOrNull(v){const n=parseFloat(v);return isFinite(n)?n:null;}
+// Clean a number for writing back into a form field: max 4 decimals,
+// trailing zeros trimmed — so a remembered quantity never shows a
+// float artifact like 0.10000000149011612.
+function cleanNumStr(v){const n=parseFloat(v);if(!isFinite(n)) return '';return String(Math.round(n*10000)/10000);}
 function round2(v){return Math.round(v*100)/100;}
 function calcTradePnl(o){
   if(o.entry==null||o.exit==null||o.qty==null) return null;
@@ -2669,7 +2673,7 @@ function defaultSession(){
 // discipline are remembered — never prices, stop, target or fees.
 function rememberTradeDefaults(){
   try{
-    ls('tl_trade_defaults',JSON.stringify({sym:get('f-sym').trim().toUpperCase(),qty:get('f-qty').trim(),pv:get('f-pv').trim(),strat:get('f-strat').trim(),disc:get('f-disc')}));
+    ls('tl_trade_defaults',JSON.stringify({sym:get('f-sym').trim().toUpperCase(),qty:cleanNumStr(get('f-qty')),pv:cleanNumStr(get('f-pv')),strat:get('f-strat').trim(),disc:get('f-disc')}));
   }catch(e){}
 }
 function loadTradeDefaults(){
@@ -2702,8 +2706,8 @@ function duplicateLastTrade(){
   set('f-sym',t.symbol||'');
   set('f-side',t.side||'Long');
   set('f-sess',t.session||'');
-  set('f-qty',t.qty!=null?t.qty:'');
-  set('f-pv',t.pointValue!=null?t.pointValue:'1');
+  set('f-qty',t.qty!=null?cleanNumStr(t.qty):'');
+  set('f-pv',t.pointValue!=null?cleanNumStr(t.pointValue):'1');
   set('f-strat',t.strategy||'');
   set('f-entry',''); set('f-exit',''); set('f-sl',''); set('f-tp','');
   set('f-date',localTodayStr());
@@ -2721,15 +2725,15 @@ function openModal(id=null){
   if(id){
     const t=trades.find(x=>x.id===id); if(!t) return;
     set('f-sym',t.symbol); set('f-date',t.date); set('f-side',t.side);
-    set('f-sess',t.session||''); set('f-entry',t.entry!=null?t.entry:'');
-    set('f-exit',t.exit!=null?t.exit:''); set('f-qty',t.qty!=null?t.qty:'');
-    set('f-sl',t.stop!=null?t.stop:''); set('f-tp',t.tp!=null?t.tp:'');
-    set('f-pv',t.pointValue!=null?t.pointValue:'1'); set('f-fees',t.fees!=null?t.fees:'0');
+    set('f-sess',t.session||''); set('f-entry',t.entry!=null?cleanNumStr(t.entry):'');
+    set('f-exit',t.exit!=null?cleanNumStr(t.exit):''); set('f-qty',t.qty!=null?cleanNumStr(t.qty):'');
+    set('f-sl',t.stop!=null?cleanNumStr(t.stop):''); set('f-tp',t.tp!=null?cleanNumStr(t.tp):'');
+    set('f-pv',t.pointValue!=null?cleanNumStr(t.pointValue):'1'); set('f-fees',t.fees!=null?cleanNumStr(t.fees):'0');
     set('f-strat',t.strategy||''); set('f-disc',t.discipline||''); set('f-emo',t.emotion||''); set('f-notes',t.notes||'');
   } else {
     const d=loadTradeDefaults();
-    set('f-sym',d&&d.sym?d.sym:''); set('f-qty',d&&d.qty?d.qty:'');
-    set('f-pv',d&&d.pv?d.pv:'1'); set('f-strat',d&&d.strat?d.strat:''); set('f-disc',d&&d.disc?d.disc:'');
+    set('f-sym',d&&d.sym?d.sym:''); set('f-qty',d&&d.qty?cleanNumStr(d.qty):'');
+    set('f-pv',d&&d.pv?cleanNumStr(d.pv):'1'); set('f-strat',d&&d.strat?d.strat:''); set('f-disc',d&&d.disc?d.disc:'');
     ['f-entry','f-exit','f-sl','f-tp','f-notes'].forEach(i=>set(i,'')); set('f-emo','');
     set('f-date',localTodayStr()); set('f-side','Long'); set('f-sess',defaultSession()); set('f-fees','0');
   }
@@ -2887,7 +2891,7 @@ function renderNotes(){
 // ══════════════════════════════════════════════════════════════
 // RENDER ALL
 // ══════════════════════════════════════════════════════════════
-function renderAll(){renderStats();renderTrades();renderDashCal();renderWeekly();renderNotes();renderReports();updSettingsCounts();}
+function renderAll(){syncRangeUI();renderStats();renderTrades();renderDashCal();renderWeekly();renderNotes();renderReports();updSettingsCounts();}
 function fmt(v,sign=false){const a=Math.abs(v).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',');if(sign)return(v>=0?'+$':'-$')+a;return(v>=0?'$':'-$')+a;}
 function grp(s){return String(s).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
 function fmtPrice(v){const p=String(v).split('.');p[0]=grp(p[0]);return '$'+p.join('.');}
@@ -2896,12 +2900,14 @@ function fmtPrice(v){const p=String(v).split('.');p[0]=grp(p[0]);return '$'+p.jo
 // DASHBOARD RANGE, EMOTION, STREAK, WEEKLY (screenshot layout)
 // Range rules: month = current calendar month; lastMonth = previous
 // calendar month; quarter = the last 3 calendar months (this month +
-// the 2 before it); year = current calendar year; eternal = all time.
-// "Last Year" is labelled as in the screenshot; it means this year.
-// Every dashboard figure, the sparkline and the equity curve follow
-// the selected range. The calendar shows the range's month (for
-// quarter/year/eternal: the most recent month with a closed trade,
-// else the current month); prev/next still lets you browse months.
+// the 2 before it); year = the PREVIOUS calendar year (fixed 9 Dec 2026
+// — it used to mean the current year); eternal = all time.
+// Every dashboard figure, the sparkline, the equity curve, the calendar,
+// the weekly summary, the Daily Streak, the insight line and the open
+// count follow the selected range. The calendar shows the range's month
+// (for quarter/year/eternal/custom: the most recent month with a closed
+// trade IN THE RANGE, else the current month); prev/next still lets you
+// browse months.
 // ══════════════════════════════════════════════════════════════
 function isoDate(y,m,d){return y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');}
 function fmtDateObj(d){return isoDate(d.getFullYear(),d.getMonth(),d.getDate());}
@@ -2910,7 +2916,7 @@ function fmtShortDate(ds){if(!ds)return '';const p=ds.split('-');const MO=['Jan'
 function fmtCustomLabel(){if(!customRange)return 'Custom';const s=customRange.start,e=customRange.end;const sp=s.split('-'),ep=e.split('-');if(s===e)return 'Custom · '+fmtShortDate(s);if(sp[0]===ep[0]&&sp[1]===ep[1])return 'Custom · '+sp[2].replace(/^0/,'')+'–'+ep[2].replace(/^0/,'')+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+sp[1]-1]+' '+sp[0];if(sp[0]===ep[0])return 'Custom · '+fmtShortDate(s).replace(' '+sp[0],'')+' – '+fmtShortDate(e);return 'Custom · '+fmtShortDate(s)+' – '+fmtShortDate(e);}
 function rangeBounds(range,now){
   if(range==='custom'&&customRange) return {start:customRange.start,end:customRange.end};
-  if(range==='custom') return {start:null,end:null};
+  if(range==='custom') return rangeBounds('month',now); // custom range lost: never silently behave like Eternal
   now=now||new Date();
   const y=now.getFullYear(),m=now.getMonth();
   if(range==='month') return {start:isoDate(y,m,1),end:fmtDateObj(new Date(y,m+1,0))};
@@ -2926,18 +2932,28 @@ function inDashRange(t,range,now){
   return t.date>=b.start&&t.date<=b.end;
 }
 function rangeClosedTrades(range,now){return closedTrades().filter(t=>inDashRange(t,range,now));}
+// Open trades have no P&L, so inDashRange() excludes them; the range's
+// open count is the open trades whose DATE falls inside the range bounds.
+function rangeOpenTrades(range,now){const b=rangeBounds(range,now);return realTrades().filter(t=>tradePnl(t)==null&&(!b.start||(t.date>=b.start&&t.date<=b.end)));}
 function rangeLabel(range){
   if(range==='custom') return fmtCustomLabel();
   return {month:'This Month',lastMonth:'Last Month',quarter:'Last Quarter',year:'Last Year',eternal:'Eternal'}[range]||'This Month';
 }
 function updateCustomPillLabels(){const lbl=fmtCustomLabel();document.querySelectorAll('.range-pill[data-range="custom"]').forEach(b=>{b.textContent=lbl;});}
-function setDashRange(r){
-  if(r==='custom'&&!customRange){openCustomPicker();return;}
-  dashRange=r;
-  try{localStorage.setItem('tl_range',r);}catch(e){}
-  // Only the dashboard range pills carry data-range — the Replay chips keep their own active state.
-  document.querySelectorAll('.range-pill[data-range]').forEach(b=>b.classList.toggle('active',b.dataset.range===r));
-  // Point the calendar at the range's month.
+// Keep the range pills and the applied filter in agreement, however the
+// view was re-rendered (navigation, boot, data refresh): the pill label
+// can never say "Custom" while the figures show another range, and a
+// custom range with no dates can never silently behave like Eternal.
+function syncRangeUI(){
+  if(dashRange==='custom'&&!customRange) dashRange='month';
+  if(!['month','lastMonth','quarter','year','eternal','custom'].includes(dashRange)) dashRange='month';
+  document.querySelectorAll('.range-pill[data-range]').forEach(b=>b.classList.toggle('active',b.dataset.range===dashRange));
+  updateCustomPillLabels();
+}
+function pointCalAtRange(r){
+  // Point the calendar at the range's month: This Month / Last Month show
+  // that month; other ranges show the most recent month with a closed
+  // trade IN THE RANGE, else the current month.
   const now=new Date();
   if(r==='month'){calY=now.getFullYear();calM=now.getMonth();}
   else if(r==='lastMonth'){const d=new Date(now.getFullYear(),now.getMonth()-1,1);calY=d.getFullYear();calM=d.getMonth();}
@@ -2946,6 +2962,15 @@ function setDashRange(r){
     if(ct.length){const last=ct[ct.length-1].split('-');calY=+last[0];calM=+last[1]-1;}
     else{calY=now.getFullYear();calM=now.getMonth();}
   }
+}
+function setDashRange(r){
+  if(r==='custom'&&!customRange){openCustomPicker();return;}
+  dashRange=r;
+  try{localStorage.setItem('tl_range',r);}catch(e){}
+  // Only the dashboard range pills carry data-range — the Replay chips keep their own active state.
+  document.querySelectorAll('.range-pill[data-range]').forEach(b=>b.classList.toggle('active',b.dataset.range===r));
+  // Point the calendar at the range's month.
+  pointCalAtRange(r);
   updateCustomPillLabels();
   renderAll();
   if(document.getElementById('view-analysis')&&document.getElementById('view-analysis').classList.contains('active')) renderAnalysis();
@@ -2982,9 +3007,8 @@ function loadDashRange(){
   if(r==='custom'&&!customRange) r='month';
   if(!['month','lastMonth','quarter','year','eternal','custom'].includes(r)) r='month';
   dashRange=r;
-  // Only the dashboard range pills carry data-range — the Replay chips keep their own active state.
-  document.querySelectorAll('.range-pill[data-range]').forEach(b=>b.classList.toggle('active',b.dataset.range===r));
-  updateCustomPillLabels();
+  syncRangeUI();
+  pointCalAtRange(r);
 }
 function dashSearch(){
   const q=(document.getElementById('dash-search')?.value||'').trim();
@@ -3034,7 +3058,7 @@ function weeklyGroups(y,m,list){
 }
 function renderWeekly(){
   const el2=document.getElementById('week-list'); if(!el2) return;
-  const mt=closedTrades().filter(t=>t.date.startsWith(isoDate(calY,calM,1).slice(0,7)));
+  const mt=rangeClosedTrades(dashRange).filter(t=>t.date.startsWith(isoDate(calY,calM,1).slice(0,7)));
   const weeks=weeklyGroups(calY,calM,mt);
   el2.innerHTML=weeks.map(w=>`<div class="week-card ${w.pnl>0?'win':w.pnl<0?'loss':''}">
     <div class="week-head"><b>Week ${w.n}</b><span>${w.label}</span></div>
@@ -3067,7 +3091,7 @@ function _renderCalInto(gridId,sumId){
   const first=new Date(calY,calM,1).getDay(), dim=new Date(calY,calM+1,0).getDate();
   const today=localTodayStr();
   const dm={},dc={};
-  closedTrades().forEach(t=>{dm[t.date]=(dm[t.date]||0)+t.pnl;dc[t.date]=(dc[t.date]||0)+1;});
+  rangeClosedTrades(dashRange).forEach(t=>{dm[t.date]=(dm[t.date]||0)+t.pnl;dc[t.date]=(dc[t.date]||0)+1;});
   const maxAbs=Math.max(0,...Object.values(dm).map(v=>Math.abs(v)));
   let h='';
   for(let i=0;i<first;i++) h+='<div class="cd empty"></div>';
@@ -3075,7 +3099,7 @@ function _renderCalInto(gridId,sumId){
     const ds=`${calY}-${String(calM+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
     const pnl=dm[ds],cnt=dc[ds]||0,dow=new Date(calY,calM,d).getDay();
     const wknd=dow===0||dow===6,ht=pnl!==undefined;
-    const plTxt=ht?`${pnl>=0?'+':''}$${grp(Math.abs(pnl).toFixed(0))}`:'';
+    const plTxt=ht?`${pnl>=0?'+':'-'}$${grp(Math.abs(pnl).toFixed(0))}`:'';
     const lvl=ht&&maxAbs>0?(Math.abs(pnl)/maxAbs<0.34?1:Math.abs(pnl)/maxAbs<0.67?2:3):1;
     let cls=ht?(pnl>=0?'win'+lvl:'loss'+lvl):(wknd?'wknd':'no-trade');
     if(ds===today) cls+=' today';
@@ -3083,7 +3107,7 @@ function _renderCalInto(gridId,sumId){
     h+=`<div class="cd ${cls}"><div class="dn">${d}</div>${ht?`<div class="dp${plTxt.length>=8?' dp-sm':''}">${plTxt}</div><div class="dtc">${cnt} trade${cnt!==1?'s':''}</div>`:''}</div>`;
   }
   grid.innerHTML=h;
-  const mt=closedTrades().filter(t=>t.date.startsWith(`${calY}-${String(calM+1).padStart(2,'0')}`));
+  const mt=rangeClosedTrades(dashRange).filter(t=>t.date.startsWith(`${calY}-${String(calM+1).padStart(2,'0')}`));
   const mp=mt.reduce((s,t)=>s+t.pnl,0),mw=mt.filter(t=>t.pnl>0).length;
   const mwr=mt.length?(mw/mt.length*100).toFixed(0):0;
   const se=document.getElementById(sumId);
@@ -3101,7 +3125,7 @@ function renderStats(){
   const tot=ct.reduce((s,t)=>s+t.pnl,0);
   const wr=ct.length?ws.length/ct.length*100:0;
   const dates=ct.map(t=>t.date).sort();
-  const openCount=realTrades().length-closedTrades().length;
+  const openCount=rangeOpenTrades(dashRange).length;
   el('s-pnl',fmt(tot));
   const ep=document.getElementById('s-pnl'); if(ep) ep.className='sc-val '+(tot>=0?'g':'r');
   el('s-pnl-s',(tot>=0?'Profit':'Loss')+' · '+ct.length+' trades'+(openCount?' · '+openCount+' open':''));
@@ -3119,8 +3143,8 @@ function renderStats(){
     const h=v=>Math.max(2,Math.round(v/tot2*36));
     eb.innerHTML=`<rect x="4" y="${40-h(em.pos)}" width="12" height="${h(em.pos)}" rx="2" fill="${cssVar('--green')}"/><rect x="26" y="${40-h(em.neu)}" width="12" height="${h(em.neu)}" rx="2" fill="${cssVar('--text3')}"/><rect x="48" y="${40-h(em.neg)}" width="12" height="${h(em.neg)}" rx="2" fill="${cssVar('--red')}"/>`;
   }
-  // Daily Streak (counts back from the most recent closed-trade day)
-  const streak=dailyStreak(closedTrades());
+  // Daily Streak (counts back from the most recent closed-trade day in the range)
+  const streak=dailyStreak(ct);
   el('s-streak',String(streak));
   el('s-streak-s',streak===1?'Day Active':'Days Active');
   const sr=document.getElementById('s-streak-ring');
@@ -3154,13 +3178,14 @@ function isoWeekKey(ds){
   return d.getFullYear()+'-W'+String(wk).padStart(2,'0');
 }
 // Milestone + "where am I winning" line under the dashboard stat cards.
-// Everything is computed from the user's own trades — nothing invented,
-// no fake rewards. Best streak is remembered in localStorage (UI state,
-// like the theme and date range) so a new best can be recognised.
+// Everything is computed from the user's own trades in the selected range
+// (ct) — nothing invented, no fake rewards. Best streak is remembered in
+// localStorage (UI state, like the theme and date range) so a new best can
+// be recognised.
 function renderDashInsight(ct, streak){
   const box=document.getElementById('dash-insight'); if(!box) return;
   const lines=[];
-  const allClosed=closedTrades();
+  const allClosed=ct;
   if(allClosed.length===1){
     lines.push({cls:'mi-mile',txt:'First trade logged — your journal is started.'});
   } else if(streak>0){
@@ -3184,7 +3209,8 @@ function renderDashInsight(ct, streak){
     groupBreakdown(ct,t=>t.symbol||'No symbol').forEach(g=>groups.push({kind:'instrument',label:g.label,pnl:g.pnl,count:g.count}));
     const best=groups.filter(g=>g.pnl>0).sort((a,b)=>b.pnl-a.pnl)[0];
     if(best){
-      lines.push({cls:'mi-best',txt:'Your best '+best.kind+' '+rangeLabel(dashRange).toLowerCase()+': <b>'+escHtml(best.label)+'</b> '+fmt(best.pnl,true)+' across '+best.count+' trade'+(best.count!==1?'s':'')+'.'});
+      const rl=dashRange==='custom'?rangeLabel(dashRange):rangeLabel(dashRange).toLowerCase();
+      lines.push({cls:'mi-best',txt:'Your best '+best.kind+' '+rl+': <b>'+escHtml(best.label)+'</b> '+fmt(best.pnl,true)+' across '+best.count+' trade'+(best.count!==1?'s':'')+'.'});
     }
   }
   if(!lines.length){ box.style.display='none'; box.innerHTML=''; return; }
@@ -3225,10 +3251,16 @@ function el(id,v){const e=document.getElementById(id);if(e)e.textContent=v;}
 // ══════════════════════════════════════════════════════════════
 // ALL TRADES TABLE
 // ══════════════════════════════════════════════════════════════
+// All Trades lists newest first. Firestore returns documents in no
+// guaranteed order, and the array was only re-sorted on save — so after
+// a reload the rows could show out of date order (seen 9 Dec 2026:
+// 2026-12-05, 2026-12-06, 2026-12-02, 2025-12-09). Sort wherever the
+// list is consumed, so rendering never depends on array order.
+function sortTradesNewest(list){return [...list].sort((a,b)=>(b.date||'').localeCompare(a.date||''));}
 function renderTrades(){
   const srch=(document.getElementById('t-search')?.value||'').toLowerCase();
   const sf=document.getElementById('t-side')?.value||'';
-  const f=realTrades().filter(t=>(t.symbol.toLowerCase().includes(srch)||(t.notes||'').toLowerCase().includes(srch))&&(!sf||t.side===sf));
+  const f=sortTradesNewest(realTrades().filter(t=>(t.symbol.toLowerCase().includes(srch)||(t.notes||'').toLowerCase().includes(srch))&&(!sf||t.side===sf)));
   const tb=document.getElementById('at-body'),em=document.getElementById('at-empty');
   if(!f.length){tb.innerHTML='';em.style.display='block';return;}
   em.style.display='none';
@@ -3783,7 +3815,6 @@ async function saveReport(){
   reports.sort((a,b)=>new Date(b.date)-new Date(a.date));
   document.getElementById('rpt-note').value='';
   const mm=document.getElementById('rpt-mood');if(mm)mm.value='';
-  document.getElementById('rpt-date').value=localTodayStr();
   await saveCollection('reports',reports); renderReports(); loadReportDay();
   toast('Journal note saved ✓','success');
 }
@@ -3805,13 +3836,18 @@ function renderReports(){
 // NAV
 // ══════════════════════════════════════════════════════════════
 function sv(n){
+  // A stale search must not follow the user to another view: clear the
+  // Dashboard search (and the All Trades filter, unless that is where
+  // the user is headed — dashSearch() navigates there with a query).
+  const ds=document.getElementById('dash-search'); if(ds&&n!=='dashboard') ds.value='';
+  const ts=document.getElementById('t-search'); if(ts&&n!=='trades'){ ts.value=''; renderTrades(); }
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(i=>i.classList.remove('active'));
   document.getElementById('view-'+n).classList.add('active');
   document.getElementById('nav-'+n).classList.add('active');
   closeSB();
-  if(n==='dashboard') setTimeout(renderEquityCurve,80);
-  if(n==='analysis') setTimeout(renderAnalysis,80);
+  if(n==='dashboard'){syncRangeUI();renderStats();renderDashCal();setTimeout(renderEquityCurve,80);}
+  if(n==='analysis'){syncRangeUI();setTimeout(renderAnalysis,80);}
   if(n==='replay') setTimeout(()=>{initRpDate();renderReplay(); if(!rpActive&&!rpCandles.length&&!rpLoading) startReplay();},80);
   if(n==='sessions'){updSess();renderNews();}
   if(n==='notebook') renderNotes();
@@ -3868,14 +3904,27 @@ function rpShortErr(e){
   return m;
 }
 async function rpLoadCandles(){
-  // All four routes race in PARALLEL. The 8 Dec build tried them one by one
-  // (up to ~70s of silent "Loading…"), and its timeout only covered
-  // fetch() — a stalled body read (r.json()) could hang forever, which is
-  // what Faz saw on 9 Dec: "Loading Gold history…" stuck, no error.
-  // First route with >=10 usable candles wins; losers are aborted. One hard
-  // overall timeout (~25s): after it, the detailed per-route error state
-  // shows — never an endless "Loading…". No route needs a key or a login;
-  // no candles are ever invented.
+  // One automatic retry of the whole race: if every route fails (Yahoo
+  // rate-limits after successive fetches), try once more after a short
+  // pause. Each attempt keeps its own 25s cap, so the worst case is
+  // ~52s; the per-route reasons from the last attempt still show.
+  for(let attempt=0;attempt<2;attempt++){
+    const out=await rpRaceOnce();
+    if(out.candles) return out.candles;
+    if(attempt===0){ rpSetStatus('All routes failed — retrying once…'); await new Promise(r=>setTimeout(r,2000)); }
+    else { const err=new Error('Could not load price data'); err.details=out.errors||[]; throw err; }
+  }
+  const err=new Error('Could not load price data'); err.details=[]; throw err;
+}
+// All four routes race in PARALLEL. The 8 Dec build tried them one by one
+// (up to ~70s of silent "Loading…"), and its timeout only covered
+// fetch() — a stalled body read (r.json()) could hang forever, which is
+// what Faz saw on 9 Dec: "Loading Gold history…" stuck, no error.
+// First route with >=10 usable candles wins; losers are aborted. One hard
+// overall timeout (~25s): after it, the detailed per-route error state
+// shows — never an endless "Loading…". No route needs a key or a login;
+// no candles are ever invented.
+async function rpRaceOnce(){
   const yahooUrl='https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(rpYahooSym())+'?'+rpYahooRange();
   const routes=[
     {name:'Yahoo direct',url:yahooUrl,parse:async r=>rpParseYahoo(await r.json())},
@@ -3915,10 +3964,9 @@ async function rpLoadCandles(){
       });
     });
   });
-  if(out.candles) return out.candles;
-  const err=new Error('Could not load price data'); err.details=out.errors||[]; throw err;
+  return out;
 }
-function rpFmt(v){return grp(String(Math.round(v*10000)/10000));}
+function rpFmt(v){const s=String(Math.round(v*10000)/10000);const p=s.split('.');return grp(p[0])+(p.length>1?'.'+p[1]:'');}
 function rpSetStatus(t){const e=document.getElementById('rp-status'); if(e) e.textContent=t;}
 function rpNiceStep(range){
   if(!range||range<=0) return 1;
@@ -4011,7 +4059,7 @@ async function startReplay(){
 function rpNext(){
   if(!rpActive||rpPos<0) return;
   if(rpPos>=rpCandles.length-1){ rpStopPlay(); toast('End of data — no more bars to reveal'); return; }
-  rpPos++; rpDrawChart(); rpUpdateInfo();
+  rpPos++; rpDrawChart(); rpUpdateInfo(); renderReplay();
 }
 function rpPlayToggle(){
   if(rpTimer){ rpStopPlay(); return; }
@@ -4020,7 +4068,7 @@ function rpPlayToggle(){
   const b=document.getElementById('rp-play'); if(b) b.textContent='⏸ Pause';
   rpTimer=setInterval(function(){
     if(rpPos>=rpCandles.length-1){ rpStopPlay(); toast('End of data — replay paused'); return; }
-    rpPos++; rpDrawChart(); rpUpdateInfo();
+    rpPos++; rpDrawChart(); rpUpdateInfo(); renderReplay();
   },ms);
 }
 function rpStopPlay(){
@@ -4029,7 +4077,7 @@ function rpStopPlay(){
 }
 function rpRestart(){
   if(!rpActive) return;
-  rpStopPlay(); rpPos=rpStartIdx; rpDrawChart(); rpUpdateInfo();
+  rpStopPlay(); rpPos=rpStartIdx; rpDrawChart(); rpUpdateInfo(); renderReplay();
 }
 function rpEnd(){
   rpStopPlay(); rpActive=false; rpSetButtons(false);
