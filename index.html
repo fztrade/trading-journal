@@ -47,7 +47,7 @@
     color-scheme:light;
   }
   /* LIGHT THEME — glass blend: cards/panels are translucent lavender-white so the cloudy background blends through them. Contrast verified (worst case, darkest cloud pixel): card primary 15.85:1 / muted 5.50:1; inner panel primary 13.97:1 / muted 4.85:1. */
-  [data-theme="light"] .setup-box,[data-theme="light"] .sidebar,[data-theme="light"] .sc,[data-theme="light"] .cc,[data-theme="light"] .week-panel,[data-theme="light"] .sess-card,[data-theme="light"] .ic,[data-theme="light"] .nc,[data-theme="light"] .news-watch,[data-theme="light"] .clock-row,[data-theme="light"] .landing-preview,[data-theme="light"] .landing-cal-card,[data-theme="light"] .landing-feature,[data-theme="light"] .landing-step,[data-theme="light"] .landing-faq-item,[data-theme="light"] .nb-card,[data-theme="light"] .custom-range-picker{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);}
+  [data-theme="light"] .setup-box,[data-theme="light"] .sidebar,[data-theme="light"] .sc,[data-theme="light"] .cc,[data-theme="light"] .week-panel,[data-theme="light"] .sess-card,[data-theme="light"] .ic,[data-theme="light"] .nc,[data-theme="light"] .news-watch,[data-theme="light"] .wc-card,[data-theme="light"] .landing-preview,[data-theme="light"] .landing-cal-card,[data-theme="light"] .landing-feature,[data-theme="light"] .landing-step,[data-theme="light"] .landing-faq-item,[data-theme="light"] .nb-card,[data-theme="light"] .custom-range-picker{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);}
   /* Sidebar glass in both themes (dark cards are translucent, so the cloudy blend shows through there too). */
   .sidebar{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);}
   /* Keep solid in light theme: modal and toast sit over dimmed backdrops, and the sticky table header must stay opaque over scrolling rows (its container .tc is also left out of the blur group for the same reason). */
@@ -540,17 +540,16 @@
   .s-asia .sess-name{color:var(--accent);}.s-asia .sess-bar{background:linear-gradient(90deg,var(--accent),transparent);}
   .s-lon .sess-name{color:var(--blue);}.s-lon .sess-bar{background:linear-gradient(90deg,var(--blue),transparent);}
   .s-ny .sess-name{color:var(--gold);}.s-ny .sess-bar{background:linear-gradient(90deg,var(--gold),transparent);}
-  .clock-row{display:flex;gap:24px;align-items:center;flex-wrap:wrap;margin-bottom:22px;padding:14px 20px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);min-width:0;}
-  .clock-row>*{min-width:0;}
-  /* Big standalone local clock (top right of Dashboard header) */
-  #dash-local-time{text-align:right;line-height:1.2;flex-shrink:0;}
-  #dash-local-clock{font-size:22px;font-weight:700;}
-  #dash-local-label{font-size:12px;color:var(--text3);letter-spacing:0.07em;text-transform:uppercase;margin-top:2px;}
-  /* Compact three-zone row under the Dashboard session pills */
-  .clock-row-mini{gap:16px;padding:10px 16px;}
-  .clock-lbl{font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:4px;font-weight:700;white-space:nowrap;}
-  .clock-sep{width:1px;height:36px;background:var(--border);flex-shrink:0;}
-  .clock-overlap{margin-left:auto;font-size:12px;color:var(--green);font-weight:500;align-self:center;white-space:nowrap;}
+  /* WORLD CLOCKS (Dashboard) — five aligned cards: local + four fixed zones */
+  .wc-row{display:flex;gap:16px;margin-bottom:24px;min-width:0;}
+  .wc-card{flex:1 1 0;min-width:0;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:18px 14px 16px;text-align:center;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;}
+  .wc-lbl{font-size:12px;font-weight:700;color:var(--text3);letter-spacing:0.12em;text-transform:uppercase;}
+  .wc-sub{font-size:12px;color:var(--text3);margin-top:3px;line-height:1.35;min-height:32px;max-width:100%;}
+  .wc-time{font-size:26px;font-weight:700;margin:8px 0 10px;font-variant-numeric:tabular-nums;letter-spacing:0.02em;}
+  .wc-face{width:110px;height:110px;max-width:100%;flex-shrink:0;}
+  .wc-face svg{width:100%;height:100%;display:block;}
+  @media(max-width:768px){.wc-row{flex-wrap:wrap;}.wc-card{flex:1 1 calc(50% - 8px);}}
+  @media(max-width:360px){.wc-card{flex:1 1 100%;}}
 
   /* NEWS */
   .nc{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);margin-bottom:22px;overflow:hidden;}
@@ -625,7 +624,6 @@
     .n-add-grid .n-wide{grid-column:auto;}
     .news-table-wrap{display:none;}
     .news-list{display:block;}
-    .clock-row{gap:16px;}
     .news-filters{width:100%;}
     .news-filters input,.news-filters select{flex:1 1 auto;min-width:0;}
   }
@@ -1093,34 +1091,9 @@ try{var __t=localStorage.getItem('tl_theme');if(__t!=='light'&&__t!=='dark'){__t
         <div class="cr-error"></div>
       </div>
       <div class="ph" style="align-items:flex-start;">
-        <div><div class="ptitle">Dashboard</div><div class="psub" id="dd">No trades yet</div></div>
+        <div><div class="ptitle">Dashboard</div></div>
         <div style="display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;justify-content:flex-end;">
-          <!-- Session pill badges + compact UTC/London/New York row underneath -->
-          <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-start;min-width:0;">
-            <div id="dash-sessions" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;"></div>
-            <div class="clock-row clock-row-mini" style="margin-bottom:0;">
-              <div>
-                <div class="clock-lbl">UTC Time</div>
-                <div class="tm" id="clk-utc">--:--:--</div>
-              </div>
-              <div class="clock-sep"></div>
-              <div>
-                <div class="clock-lbl" id="clk-lon-lbl">London</div>
-                <div class="tm" id="clk-lon">--:--:--</div>
-              </div>
-              <div class="clock-sep"></div>
-              <div>
-                <div class="clock-lbl" id="clk-ny-lbl">New York</div>
-                <div class="tm" id="clk-ny">--:--:--</div>
-              </div>
-              <div class="clock-overlap" id="clk-overlap"></div>
-            </div>
-          </div>
-          <!-- Big standalone local clock (the focus) -->
-          <div id="dash-local-time">
-            <div id="dash-local-clock">--:--:--</div>
-            <div id="dash-local-label">LOCAL TIME (GMT+8)</div>
-          </div>
+          <div id="dash-sessions" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;"></div>
           <button class="btn ba" onclick="openModal()">＋ Add Trade</button>
         </div>
       </div>
@@ -1152,6 +1125,40 @@ try{var __t=localStorage.getItem('tl_theme');if(__t!=='light'&&__t!=='dark'){__t
             <div><div class="sc-val a" id="s-streak">0</div><div class="sc-sub" id="s-streak-s">Days Active</div></div>
             <div class="sc-viz"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" style="stroke:var(--border2)" stroke-width="8"/><circle id="s-streak-ring" cx="32" cy="32" r="26" fill="none" style="stroke:var(--gold)" stroke-width="8" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="163.36" transform="rotate(-90 32 32)" style="transition:stroke-dashoffset 0.8s"/></svg></div>
           </div>
+        </div>
+      </div>
+      <!-- WORLD CLOCKS: LOCAL is the viewer's own device timezone; the four
+           fixed zones hide themselves whenever they would duplicate LOCAL. -->
+      <div class="wc-row" id="world-clocks">
+        <div class="wc-card" id="wc-card-local">
+          <div class="wc-lbl">Local</div>
+          <div class="wc-sub" id="wc-s-local">—</div>
+          <div class="wc-time" id="wc-t-local">--:--</div>
+          <div class="wc-face" id="wc-f-local"></div>
+        </div>
+        <div class="wc-card" id="wc-card-utc">
+          <div class="wc-lbl">UTC</div>
+          <div class="wc-sub" id="wc-s-utc">GMT</div>
+          <div class="wc-time" id="wc-t-utc">--:--</div>
+          <div class="wc-face" id="wc-f-utc"></div>
+        </div>
+        <div class="wc-card" id="wc-card-lon">
+          <div class="wc-lbl">London</div>
+          <div class="wc-sub" id="wc-s-lon">GMT</div>
+          <div class="wc-time" id="wc-t-lon">--:--</div>
+          <div class="wc-face" id="wc-f-lon"></div>
+        </div>
+        <div class="wc-card" id="wc-card-ny">
+          <div class="wc-lbl">New York</div>
+          <div class="wc-sub" id="wc-s-ny">GMT-5</div>
+          <div class="wc-time" id="wc-t-ny">--:--</div>
+          <div class="wc-face" id="wc-f-ny"></div>
+        </div>
+        <div class="wc-card" id="wc-card-tyo">
+          <div class="wc-lbl">Tokyo</div>
+          <div class="wc-sub" id="wc-s-tyo">GMT+9</div>
+          <div class="wc-time" id="wc-t-tyo">--:--</div>
+          <div class="wc-face" id="wc-f-tyo"></div>
         </div>
       </div>
       <!-- FIRST RUN: shown only until the first trade is logged. -->
@@ -3129,7 +3136,6 @@ function renderStats(){
       ar.setAttribute('points','4,40 '+str+' 92,40');ar.setAttribute('fill',tot>=0?cssVar('--green2'):cssVar('--red2'));
     }
   }
-  el('dd',rangeLabel(dashRange)+(dates.length?' · '+dates[0]+' → '+dates[dates.length-1]:' · No trades yet'));
   // First-run welcome (shown only until the first trade is logged) and
   // the milestone / "where am I winning" line below the stat cards.
   const wel=document.getElementById('dash-welcome');
@@ -3401,31 +3407,76 @@ function renderAnalysis(){
 // ══════════════════════════════════════════════════════════════
 // SESSIONS CLOCK & PILLS
 // ══════════════════════════════════════════════════════════════
+// WORLD CLOCKS (Dashboard): LOCAL is the viewer's own device timezone;
+// the four fixed zones hide themselves whenever they would duplicate LOCAL
+// (same UTC offset — checked every tick, so DST changes are handled).
+const WC_ZONES=[
+  {key:'local',tz:null},
+  {key:'utc',tz:'UTC'},
+  {key:'lon',tz:'Europe/London'},
+  {key:'ny',tz:'America/New_York'},
+  {key:'tyo',tz:'Asia/Tokyo'}
+];
+function wcParts(tz){
+  try{
+    const p=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23',...(tz?{timeZone:tz}:{})}).formatToParts(new Date());
+    const g=t=>parseInt((p.find(x=>x.type===t)||{}).value||'0',10);
+    return {h:g('hour')%24,m:g('minute'),s:g('second')};
+  }catch(e){return {h:0,m:0,s:0};}
+}
+// A zone's UTC offset in minutes at this instant (DST-aware). 0 for GMT/UTC.
+function tzOffMin(tz){
+  try{
+    const p=new Intl.DateTimeFormat('en-US',{...(tz?{timeZone:tz}:{}),timeZoneName:'longOffset'}).formatToParts(new Date());
+    const o=(p.find(x=>x.type==='timeZoneName')||{}).value||'GMT';
+    const m=o.match(/GMT([+-])(\d{2}):(\d{2})/);
+    if(!m) return 0;
+    return (m[1]==='-'?-1:1)*(parseInt(m[2],10)*60+parseInt(m[3],10));
+  }catch(e){return 0;}
+}
+// Analogue face: 12/3/6/9 numerals, tick marks, dark hour/minute hands and
+// a purple second hand. Hands point at 12 and are rotated by tick().
+function wcFaceSVG(key){
+  let ticks='';
+  for(let i=0;i<60;i++){
+    const a=i*6*Math.PI/180,hr=i%5===0,r1=hr?46:50,r2=54;
+    ticks+='<line x1="'+(60+r1*Math.sin(a)).toFixed(1)+'" y1="'+(60-r1*Math.cos(a)).toFixed(1)+'" x2="'+(60+r2*Math.sin(a)).toFixed(1)+'" y2="'+(60-r2*Math.cos(a)).toFixed(1)+'" stroke="var(--text3)" stroke-width="'+(hr?1.6:0.8)+'" opacity="'+(hr?0.9:0.45)+'"/>';
+  }
+  return '<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="var(--bg3)" stroke="var(--border)" stroke-width="1"/>'+ticks
+    +'<text x="60" y="22" text-anchor="middle" font-size="12" fill="var(--text3)">12</text>'
+    +'<text x="102" y="64" text-anchor="middle" font-size="12" fill="var(--text3)">3</text>'
+    +'<text x="60" y="108" text-anchor="middle" font-size="12" fill="var(--text3)">6</text>'
+    +'<text x="18" y="64" text-anchor="middle" font-size="12" fill="var(--text3)">9</text>'
+    +'<line id="wc-h-'+key+'" x1="60" y1="60" x2="60" y2="34" stroke="var(--text)" stroke-width="3.5" stroke-linecap="round"/>'
+    +'<line id="wc-m-'+key+'" x1="60" y1="60" x2="60" y2="24" stroke="var(--text)" stroke-width="2.5" stroke-linecap="round"/>'
+    +'<line id="wc-s-'+key+'" x1="60" y1="60" x2="60" y2="20" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round"/>'
+    +'<circle cx="60" cy="60" r="3" fill="var(--accent)"/></svg>';
+}
 function startClock(){
+  // Build the analogue faces once.
+  WC_ZONES.forEach(z=>{const f=document.getElementById('wc-f-'+z.key);if(f&&!f.innerHTML)f.innerHTML=wcFaceSVG(z.key);});
+  // LOCAL card sub-line: the device's IANA timezone + live GMT offset.
+  let localTz='Local';
+  try{localTz=new Intl.DateTimeFormat().resolvedOptions().timeZone||'Local';}catch(e){}
   function tick(){
-    const n=new Date();
-    // The three zone clocks use the same 12-hour am/pm style as before.
-    const tzTime=tz=>{try{return n.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:tz});}catch(e){return '--:--:--';}};
-    el('clk-utc',tzTime('UTC'));
-    el('clk-lon',tzTime('Europe/London'));
-    el('clk-ny',tzTime('America/New_York'));
-    el('clk-lon-lbl','London ('+tzOff('Europe/London')+')');
-    el('clk-ny-lbl','New York ('+tzOff('America/New_York')+')');
-    // Big standalone local clock (24-hour), the focus of the header.
-    el('dash-local-clock',fmtLocalTime());
-    el('dash-local-label',localTzLabel());
+    const devOff=-new Date().getTimezoneOffset();
+    WC_ZONES.forEach(z=>{
+      const t=wcParts(z.tz);
+      el('wc-t-'+z.key,String(t.h).padStart(2,'0')+':'+String(t.m).padStart(2,'0'));
+      const hEl=document.getElementById('wc-h-'+z.key),mEl=document.getElementById('wc-m-'+z.key),sEl=document.getElementById('wc-s-'+z.key);
+      if(hEl)hEl.setAttribute('transform','rotate('+(((t.h%12)+t.m/60)*30)+' 60 60)');
+      if(mEl)mEl.setAttribute('transform','rotate('+((t.m+t.s/60)*6)+' 60 60)');
+      if(sEl)sEl.setAttribute('transform','rotate('+(t.s*6)+' 60 60)');
+      // Hide a fixed-zone card when it would duplicate the viewer's LOCAL time.
+      if(z.tz){
+        el('wc-s-'+z.key,tzOff(z.tz));
+        const card=document.getElementById('wc-card-'+z.key);
+        if(card)card.style.display=(tzOffMin(z.tz)===devOff)?'none':'';
+      }
+    });
+    el('wc-s-local',localTz+' · '+tzOff());
   }
   tick(); setInterval(tick,1000);
-}
-
-// Big standalone local clock: 24-hour, as before the clock move.
-function fmtLocalTime(){const n=new Date();return n.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});}
-// "LOCAL TIME (GMT+8)" — offset computed from the device timezone at runtime.
-function localTzLabel(){
-  const off=-new Date().getTimezoneOffset()/60;
-  const s=off>=0?'+':'-';
-  const a=Math.abs(off),h=Math.floor(a),m=Math.round((a-h)*60);
-  return 'LOCAL TIME (GMT'+s+h+(m?':'+String(m).padStart(2,'0'):'')+')';
 }
 // Live GMT offset for a zone, e.g. "GMT" or "GMT-5" (DST-aware).
 function tzOff(tz){
@@ -3456,8 +3507,6 @@ function updSess(){
     const card=document.getElementById('sess-card-'+s.k);
     if(card) card.classList.toggle('live-open',st.live);
   });
-  const lonLive=isLive(7,16),nyLive=isLive(13,22);
-  el('clk-overlap',lonLive&&nyLive?'London–NY Overlap is LIVE':'');
   const pillWrap=document.getElementById('dash-sessions');
   if(pillWrap) pillWrap.innerHTML=sess.map(s=>{const live=isLive(s.s,s.e);return `<div class="sess-pill ${live?'live':'closed'}"><div class="pill-dot"></div>${s.label}</div>`;}).join('');
 }
