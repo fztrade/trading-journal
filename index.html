@@ -542,6 +542,15 @@
   .s-ny .sess-name{color:var(--gold);}.s-ny .sess-bar{background:linear-gradient(90deg,var(--gold),transparent);}
   .clock-row{display:flex;gap:24px;align-items:center;flex-wrap:wrap;margin-bottom:22px;padding:14px 20px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);min-width:0;}
   .clock-row>*{min-width:0;}
+  /* Big standalone local clock (top right of Dashboard header) */
+  #dash-local-time{text-align:right;line-height:1.2;flex-shrink:0;}
+  #dash-local-clock{font-size:22px;font-weight:700;}
+  #dash-local-label{font-size:12px;color:var(--text3);letter-spacing:0.07em;text-transform:uppercase;margin-top:2px;}
+  /* Compact three-zone row under the Dashboard session pills */
+  .clock-row-mini{gap:16px;padding:10px 16px;}
+  .clock-lbl{font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:4px;font-weight:700;white-space:nowrap;}
+  .clock-sep{width:1px;height:36px;background:var(--border);flex-shrink:0;}
+  .clock-overlap{margin-left:auto;font-size:12px;color:var(--green);font-weight:500;align-self:center;white-space:nowrap;}
 
   /* NEWS */
   .nc{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);margin-bottom:22px;overflow:hidden;}
@@ -1085,31 +1094,32 @@ try{var __t=localStorage.getItem('tl_theme');if(__t!=='light'&&__t!=='dark'){__t
       </div>
       <div class="ph" style="align-items:flex-start;">
         <div><div class="ptitle">Dashboard</div><div class="psub" id="dd">No trades yet</div></div>
-        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end;">
-          <!-- Session pill badges -->
-          <div id="dash-sessions" style="display:flex;gap:6px;align-items:center;"></div>
-          <!-- Four-zone clock row (moved from Sessions & News) -->
-          <div class="clock-row" style="margin-bottom:0;">
-            <div>
-              <div style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:4px;font-weight:700;">UTC Time</div>
-              <div class="tm" id="clk-utc">--:--:--</div>
+        <div style="display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;justify-content:flex-end;">
+          <!-- Session pill badges + compact UTC/London/New York row underneath -->
+          <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-start;min-width:0;">
+            <div id="dash-sessions" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;"></div>
+            <div class="clock-row clock-row-mini" style="margin-bottom:0;">
+              <div>
+                <div class="clock-lbl">UTC Time</div>
+                <div class="tm" id="clk-utc">--:--:--</div>
+              </div>
+              <div class="clock-sep"></div>
+              <div>
+                <div class="clock-lbl" id="clk-lon-lbl">London</div>
+                <div class="tm" id="clk-lon">--:--:--</div>
+              </div>
+              <div class="clock-sep"></div>
+              <div>
+                <div class="clock-lbl" id="clk-ny-lbl">New York</div>
+                <div class="tm" id="clk-ny">--:--:--</div>
+              </div>
+              <div class="clock-overlap" id="clk-overlap"></div>
             </div>
-            <div style="width:1px;height:36px;background:var(--border)"></div>
-            <div>
-              <div style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:4px;font-weight:700;">London</div>
-              <div class="tm" id="clk-lon">--:--:--</div>
-            </div>
-            <div style="width:1px;height:36px;background:var(--border)"></div>
-            <div>
-              <div style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:4px;font-weight:700;">New York</div>
-              <div class="tm" id="clk-ny">--:--:--</div>
-            </div>
-            <div style="width:1px;height:36px;background:var(--border)"></div>
-            <div>
-              <div style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:4px;font-weight:700;">Local Time</div>
-              <div class="tm" id="clk-loc">--:--:--</div>
-            </div>
-            <div style="margin-left:auto;font-size:12px;color:var(--green);font-weight:500;" id="clk-overlap"></div>
+          </div>
+          <!-- Big standalone local clock (the focus) -->
+          <div id="dash-local-time">
+            <div id="dash-local-clock">--:--:--</div>
+            <div id="dash-local-label">LOCAL TIME (GMT+8)</div>
           </div>
           <button class="btn ba" onclick="openModal()">＋ Add Trade</button>
         </div>
@@ -2899,7 +2909,7 @@ function rangeBounds(range,now){
   if(range==='month') return {start:isoDate(y,m,1),end:fmtDateObj(new Date(y,m+1,0))};
   if(range==='lastMonth'){const d=new Date(y,m-1,1);return {start:isoDate(d.getFullYear(),d.getMonth(),1),end:fmtDateObj(new Date(d.getFullYear(),d.getMonth()+1,0))};}
   if(range==='quarter'){const d=new Date(y,m-2,1);return {start:isoDate(d.getFullYear(),d.getMonth(),1),end:fmtDateObj(new Date(y,m+1,0))};}
-  if(range==='year') return {start:isoDate(y,0,1),end:isoDate(y,11,31)};
+  if(range==='year'){const y2=y-1;return {start:isoDate(y2,0,1),end:isoDate(y2,11,31)};}
   return {start:null,end:null}; // eternal
 }
 function inDashRange(t,range,now){
@@ -3394,15 +3404,36 @@ function renderAnalysis(){
 function startClock(){
   function tick(){
     const n=new Date();
-    // All four clocks use the same 12-hour am/pm style as Local Time.
+    // The three zone clocks use the same 12-hour am/pm style as before.
     const tzTime=tz=>{try{return n.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:tz});}catch(e){return '--:--:--';}};
     el('clk-utc',tzTime('UTC'));
     el('clk-lon',tzTime('Europe/London'));
     el('clk-ny',tzTime('America/New_York'));
-    const cl=document.getElementById('clk-loc');
-    if(cl) cl.textContent=n.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    el('clk-lon-lbl','London ('+tzOff('Europe/London')+')');
+    el('clk-ny-lbl','New York ('+tzOff('America/New_York')+')');
+    // Big standalone local clock (24-hour), the focus of the header.
+    el('dash-local-clock',fmtLocalTime());
+    el('dash-local-label',localTzLabel());
   }
   tick(); setInterval(tick,1000);
+}
+
+// Big standalone local clock: 24-hour, as before the clock move.
+function fmtLocalTime(){const n=new Date();return n.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});}
+// "LOCAL TIME (GMT+8)" — offset computed from the device timezone at runtime.
+function localTzLabel(){
+  const off=-new Date().getTimezoneOffset()/60;
+  const s=off>=0?'+':'-';
+  const a=Math.abs(off),h=Math.floor(a),m=Math.round((a-h)*60);
+  return 'LOCAL TIME (GMT'+s+h+(m?':'+String(m).padStart(2,'0'):'')+')';
+}
+// Live GMT offset for a zone, e.g. "GMT" or "GMT-5" (DST-aware).
+function tzOff(tz){
+  try{
+    const p=new Intl.DateTimeFormat('en-US',{timeZone:tz,timeZoneName:'shortOffset'}).formatToParts(new Date());
+    const o=p.find(x=>x.type==='timeZoneName');
+    return o?o.value:'GMT';
+  }catch(e){return 'GMT';}
 }
 
 function isLive(s,e){const n=new Date(),h=n.getUTCHours()+n.getUTCMinutes()/60;return s<e?h>=s&&h<e:h>=s||h<e;}
