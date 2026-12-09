@@ -1097,36 +1097,6 @@ try{var __t=localStorage.getItem('tl_theme');if(__t!=='light'&&__t!=='dark'){__t
           <button class="btn ba" onclick="openModal()">＋ Add Trade</button>
         </div>
       </div>
-      <div class="sg4">
-        <div class="sc">
-          <div class="sc-lbl">Net P&amp;L</div>
-          <div class="sc-main">
-            <div><div class="sc-val g" id="s-pnl">$0.00</div><div class="sc-sub" id="s-pnl-s">0 trades</div></div>
-            <div class="sc-viz"><svg id="s-pnl-spark" width="96" height="40" viewBox="0 0 96 40" aria-hidden="true"><polygon id="s-pnl-spark-area" points="" fill="rgba(0,208,132,0.15)"/><polyline id="s-pnl-spark-line" points="" fill="none" stroke="#00d084" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
-          </div>
-        </div>
-        <div class="sc">
-          <div class="sc-lbl">Emotion Meter</div>
-          <div class="sc-main">
-            <div><div class="sc-val a" id="s-emo">0%</div><div class="sc-sub" id="s-emo-s">Positive Emotions</div></div>
-            <div class="sc-viz"><svg id="s-emo-bars" width="64" height="40" viewBox="0 0 64 40" aria-hidden="true"></svg></div>
-          </div>
-        </div>
-        <div class="sc">
-          <div class="sc-lbl">Trade Win %</div>
-          <div class="sc-main">
-            <div><div class="sc-val a" id="s-wr">0%</div><div class="sc-sub" id="s-wr-s">0W / 0L</div></div>
-            <div class="sc-viz"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" style="stroke:var(--border2)" stroke-width="8"/><circle id="s-win-ring" cx="32" cy="32" r="26" fill="none" stroke="#8b7cff" stroke-width="8" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="163.36" transform="rotate(-90 32 32)" style="transition:stroke-dashoffset 0.8s"/></svg></div>
-          </div>
-        </div>
-        <div class="sc">
-          <div class="sc-lbl">Daily Streak</div>
-          <div class="sc-main">
-            <div><div class="sc-val a" id="s-streak">0</div><div class="sc-sub" id="s-streak-s">Days Active</div></div>
-            <div class="sc-viz"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" style="stroke:var(--border2)" stroke-width="8"/><circle id="s-streak-ring" cx="32" cy="32" r="26" fill="none" style="stroke:var(--gold)" stroke-width="8" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="163.36" transform="rotate(-90 32 32)" style="transition:stroke-dashoffset 0.8s"/></svg></div>
-          </div>
-        </div>
-      </div>
       <!-- WORLD CLOCKS: LOCAL is the viewer's own device timezone; the four
            fixed zones hide themselves whenever they would duplicate LOCAL. -->
       <div class="wc-row" id="world-clocks">
@@ -1159,6 +1129,36 @@ try{var __t=localStorage.getItem('tl_theme');if(__t!=='light'&&__t!=='dark'){__t
           <div class="wc-sub" id="wc-s-tyo">GMT+9</div>
           <div class="wc-time" id="wc-t-tyo">--:--</div>
           <div class="wc-face" id="wc-f-tyo"></div>
+        </div>
+      </div>
+      <div class="sg4">
+        <div class="sc">
+          <div class="sc-lbl">Net P&amp;L</div>
+          <div class="sc-main">
+            <div><div class="sc-val g" id="s-pnl">$0.00</div><div class="sc-sub" id="s-pnl-s">0 trades</div></div>
+            <div class="sc-viz"><svg id="s-pnl-spark" width="96" height="40" viewBox="0 0 96 40" aria-hidden="true"><polygon id="s-pnl-spark-area" points="" fill="rgba(0,208,132,0.15)"/><polyline id="s-pnl-spark-line" points="" fill="none" stroke="#00d084" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
+          </div>
+        </div>
+        <div class="sc">
+          <div class="sc-lbl">Emotion Meter</div>
+          <div class="sc-main">
+            <div><div class="sc-val a" id="s-emo">0%</div><div class="sc-sub" id="s-emo-s">Positive Emotions</div></div>
+            <div class="sc-viz"><svg id="s-emo-bars" width="64" height="40" viewBox="0 0 64 40" aria-hidden="true"></svg></div>
+          </div>
+        </div>
+        <div class="sc">
+          <div class="sc-lbl">Trade Win %</div>
+          <div class="sc-main">
+            <div><div class="sc-val a" id="s-wr">0%</div><div class="sc-sub" id="s-wr-s">0W / 0L</div></div>
+            <div class="sc-viz"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" style="stroke:var(--border2)" stroke-width="8"/><circle id="s-win-ring" cx="32" cy="32" r="26" fill="none" stroke="#8b7cff" stroke-width="8" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="163.36" transform="rotate(-90 32 32)" style="transition:stroke-dashoffset 0.8s"/></svg></div>
+          </div>
+        </div>
+        <div class="sc">
+          <div class="sc-lbl">Daily Streak</div>
+          <div class="sc-main">
+            <div><div class="sc-val a" id="s-streak">0</div><div class="sc-sub" id="s-streak-s">Days Active</div></div>
+            <div class="sc-viz"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" style="stroke:var(--border2)" stroke-width="8"/><circle id="s-streak-ring" cx="32" cy="32" r="26" fill="none" style="stroke:var(--gold)" stroke-width="8" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="163.36" transform="rotate(-90 32 32)" style="transition:stroke-dashoffset 0.8s"/></svg></div>
+          </div>
         </div>
       </div>
       <!-- FIRST RUN: shown only until the first trade is logged. -->
