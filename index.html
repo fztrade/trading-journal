@@ -80,7 +80,10 @@
      in light purple fading through light reddish grey, and the same quiet
      purple → reddish grey → orange gradient border on the primary panels
      and active states. Still clearly light; black text and the pale
-     lavender-tinted glass cards are unchanged. */
+     lavender-tinted glass cards are unchanged. The active nav item uses a
+     solid pale-lavender fill: a translucent fill let the cloudy page
+     background bleed through and read as a strong gradient wash
+     (9 Dec 2026), so only its 1px border carries the gradient. */
   html[data-theme="light"] .tc,
   html[data-theme="light"] .landing-preview,
   html[data-theme="light"] .landing-cal-card,
@@ -92,7 +95,7 @@
   }
   html[data-theme="light"] .nav-item.active{
     border:1px solid transparent;
-    background:linear-gradient(var(--accent2),var(--accent2)) padding-box,linear-gradient(90deg,rgba(139,124,255,0.55),rgba(198,128,110,0.45),rgba(255,140,80,0.45)) border-box;
+    background:linear-gradient(#efecfc,#efecfc) padding-box,linear-gradient(90deg,rgba(139,124,255,0.30),rgba(198,128,110,0.24),rgba(255,140,80,0.24)) border-box;
   }
   html[data-theme="light"] .range-pill.active{
     border:1px solid transparent;
@@ -590,32 +593,21 @@
   .n-add-grid .n-add-btn{height:44px;font-size:12px;font-weight:700;width:100%;}
   .n-add-grid input,.n-add-grid select{padding:9px 11px;font-size:12px;height:40px;width:100%;min-width:0;}
   .n-add-grid textarea{padding:9px 11px;font-size:12px;width:100%;min-width:0;resize:vertical;min-height:64px;}
-  /* DATE / TIME INPUTS — iOS Safari renders type=date/time as native controls
-     that ignore the app's height/padding and centre the value, so they came
-     out ~2-3x taller than text/select inputs. Resetting -webkit-appearance
-     makes the app's box model apply; the WebKit value-box rules below stop
-     the centred value / height collapse that appears once appearance is reset.
-     The calendar/clock glyph is drawn as a background SVG because
-     appearance:none removes the native picker indicator (tapping still
-     opens the native picker). Same 40-42px height as every other input. */
+  /* DATE / TIME INPUTS — one icon only, in every browser. The icon is the
+     browser's own native picker indicator (tapping anywhere on the field
+     opens the native picker). Do NOT draw a custom background SVG here and
+     do NOT hide ::-webkit-calendar-picker-indicator: non-WebKit browsers
+     do not support that pseudo-element, so the custom icon + the native
+     button rendered side by side as a duplicate (9 Dec 2026, phone +
+     Windows). The WebKit value-box rules below keep the value left-aligned
+     at the app's 40-42px height. */
   input[type="date"],input[type="time"],input[type="datetime-local"],input[type="month"],input[type="week"]{
-    -webkit-appearance:none;appearance:none;
     height:42px;min-height:42px;max-height:42px;
-    line-height:1.2;padding:9px 11px;text-align:left;display:block;
-    background-repeat:no-repeat;background-position:right 10px center;background-size:15px 15px;
-  }
-  input[type="date"],input[type="datetime-local"],input[type="month"],input[type="week"]{
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239aa1b2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='2'/%3E%3Cpath d='M16 2v4M8 2v4M3 10h18'/%3E%3C/svg%3E");
-    padding-right:32px;
-  }
-  input[type="time"]{
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239aa1b2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E");
-    padding-right:32px;
+    line-height:1.2;padding:9px 11px;padding-right:32px;text-align:left;display:block;
   }
   input[type="date"]::-webkit-datetime-edit,input[type="time"]::-webkit-datetime-edit{line-height:1.2;padding:0;}
   input[type="date"]::-webkit-datetime-edit-fields-wrapper,input[type="time"]::-webkit-datetime-edit-fields-wrapper{padding:0;}
   input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date-and-time-value{text-align:left;min-height:0;line-height:1.2;}
-  input[type="date"]::-webkit-calendar-picker-indicator,input[type="time"]::-webkit-calendar-picker-indicator{display:none;}
   .n-add-grid input[type="date"],.n-add-grid input[type="time"]{height:40px;min-height:40px;max-height:40px;}
   .n-add-lbl{display:block;font-size:12px;color:var(--text3);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:3px;}
   @media(max-width:960px){.hide-sm{display:none;}}
@@ -680,6 +672,11 @@
   .ol-bg.open{display:block;}
   ::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:2px;}
   .toast{position:fixed;bottom:24px;right:24px;background:var(--bg2);border:1px solid var(--border2);border-radius:10px;padding:11px 18px;font-size:12px;z-index:300;transform:translateY(80px);opacity:0;transition:all 0.3s;pointer-events:none;max-width:340px;}
+  .toast.remind{border-color:rgba(139,124,255,0.5);color:var(--accent);}
+  /* Event reminder banner: fixed at the top so it is seen on any view, dismissed with ✕. */
+  .rem-banner{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:400;max-width:min(92vw,560px);background:var(--bg2);border:1px solid rgba(139,124,255,0.55);border-radius:12px;padding:12px 16px;font-size:13px;font-weight:600;color:var(--text);box-shadow:var(--shadow);display:none;align-items:center;gap:12px;}
+  .rem-banner.show{display:flex;}
+  .rem-banner button{flex-shrink:0;background:transparent;border:1px solid var(--border2);color:var(--text2);border-radius:6px;padding:2px 8px;font-size:12px;cursor:pointer;}
   .toast.show{transform:translateY(0);opacity:1;}
   .toast.success{border-color:rgba(0,208,132,0.3);color:var(--green);}
   .toast.error{border-color:rgba(255,77,109,0.3);color:var(--red);}
@@ -1362,6 +1359,16 @@ try{var __t=localStorage.getItem('tl_theme');if(__t!=='light'&&__t!=='dark'){__t
         </div>
         <div style="width:1px;height:36px;background:var(--border)"></div>
         <div>
+          <div style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:4px;">London</div>
+          <div class="tm" id="clk-lon">--:--:--</div>
+        </div>
+        <div style="width:1px;height:36px;background:var(--border)"></div>
+        <div>
+          <div style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:4px;">New York</div>
+          <div class="tm" id="clk-ny">--:--:--</div>
+        </div>
+        <div style="width:1px;height:36px;background:var(--border)"></div>
+        <div>
           <div style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:4px;">Local Time</div>
           <div class="tm" id="clk-loc">--:--:--</div>
           <div id="clk-loc-tz" style="font-size:12px;color:var(--text3);margin-top:4px;">Local Time</div>
@@ -1378,6 +1385,26 @@ try{var __t=localStorage.getItem('tl_theme');if(__t!=='light'&&__t!=='dark'){__t
         <div class="nh">
           <div class="nh-title">Economic Calendar</div>
           <div class="nh-hint">All times are in your local time — add events before the session to plan your trades · No live feed — events are added manually</div>
+        </div>
+        <div id="rem-box" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--border);">
+          <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;">
+            <input type="checkbox" id="rem-toggle" onchange="toggleNewsReminders(this.checked)" style="width:16px;height:16px;accent-color:var(--accent);"> Remind me before events
+          </label>
+          <label style="font-size:12px;color:var(--text2);display:flex;align-items:center;gap:6px;">Lead time
+            <select id="rem-lead" onchange="saveNewsReminderSettings()" style="padding:6px 8px;font-size:12px;width:auto;">
+              <option value="15">15 min</option>
+              <option value="30" selected>30 min</option>
+              <option value="60">60 min</option>
+            </select>
+          </label>
+          <label style="font-size:12px;color:var(--text2);display:flex;align-items:center;gap:6px;">Events
+            <select id="rem-filter" onchange="saveNewsReminderSettings()" style="padding:6px 8px;font-size:12px;width:auto;">
+              <option value="HIGH" selected>High impact only</option>
+              <option value="ALL">All events</option>
+            </select>
+          </label>
+          <button class="btn bg bsm" id="rem-allow" onclick="askNewsNotificationPermission()" style="display:none;">Allow notifications</button>
+          <span id="rem-state" style="font-size:12px;color:var(--text3);">Reminders work while the journal is open.</span>
         </div>
         <div class="news-table-wrap">
           <table class="news-table">
@@ -1780,6 +1807,7 @@ try{var __t=localStorage.getItem('tl_theme');if(__t!=='light'&&__t!=='dark'){__t
 </div>
 
 <div class="toast" id="toast"></div>
+<div class="rem-banner" id="rem-banner"><span id="rem-banner-text" style="flex:1;min-width:0;"></span><button onclick="hideNewsBanner()">✕</button></div>
 
 <script>
 // ══════════════════════════════════════════════════════════════
@@ -1904,6 +1932,10 @@ function clearLegacyLocalData(){
     const keys=[];
     for(let i=0;i<localStorage.length;i++) keys.push(localStorage.key(i));
     keys.forEach(k=>{
+      // Reminder preferences (tl_news_reminders / tl_news_notified) are UI
+      // preferences, not journal data — the tl_news_* pattern below would
+      // otherwise delete them on every boot (9 Dec 2026).
+      if(k==='tl_news_reminders'||k==='tl_news_notified') return;
       if(/^tl_(trades|news|notes|reports)(_.*)?$/.test(k)||k==='tl_mode'||k==='tl_last_mode'){
         try{localStorage.removeItem(k);}catch(e){}
       }
@@ -2373,6 +2405,7 @@ async function init(){
   }
 
   startClock(); updSess(); setInterval(updSess,60000);
+  initNewsReminders(); setInterval(checkNewsReminders,60000); checkNewsReminders();
   renderNews();
 }
 
@@ -3371,8 +3404,12 @@ function fmtLocalTime(d){const p=v=>String(v).padStart(2,'0');return `${p(d.getH
 
 function startClock(){
   function tick(){
-    const n=new Date(),p=v=>String(v).padStart(2,'0');
-    el('clk-utc',`${p(n.getUTCHours())}:${p(n.getUTCMinutes())}:${p(n.getUTCSeconds())} UTC`);
+    const n=new Date();
+    // All four clocks use the same 12-hour am/pm style as Local Time.
+    const tzTime=tz=>{try{return n.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:tz});}catch(e){return '--:--:--';}};
+    el('clk-utc',tzTime('UTC'));
+    el('clk-lon',tzTime('Europe/London'));
+    el('clk-ny',tzTime('America/New_York'));
     const cl=document.getElementById('clk-loc');
     if(cl) cl.textContent=n.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'});
     const ds=document.getElementById('dash-local-time');
@@ -3467,6 +3504,7 @@ function saveNewsNote(){const id=document.getElementById('news-note-id').value,t
 function delNews(id){if(!confirm('Delete this event?'))return;if(newsEditId===id)resetNewsForm();news=news.filter(n=>n.id!==id);saveCollection('news',news);renderNews();toast('Event deleted','success');}
 
 function renderNews(){
+  checkNewsReminders(); // a newly added/edited event starting soon notifies at once
   const tbody=document.getElementById('n-list');if(!tbody)return;
   const cards=document.getElementById('news-list-cards');
   const srch=(document.getElementById('news-search')?.value||'').toLowerCase();
@@ -3537,6 +3575,89 @@ function renderNews(){
       </div>
     </div>`;
   }).join('');
+}
+
+// ══════════════════════════════════════════════════════════════
+// NEWS REMINDERS — in-app only. This is a static site with no server,
+// so there is no push when the journal is closed: reminders fire while
+// the journal is open (checked once a minute, and whenever the calendar
+// re-renders). Each event shows a banner + toast; a browser Notification
+// fires too if the user granted permission — asked only from a tap on
+// the toggle or the "Allow notifications" button, never on page load.
+// Each event notifies once (ids in localStorage); past events never fire.
+// ══════════════════════════════════════════════════════════════
+const REM_KEY='tl_news_reminders', REM_SEEN_KEY='tl_news_notified';
+function newsReminderSettings(){
+  try{const s=JSON.parse(localStorage.getItem(REM_KEY)||'{}');return {on:!!s.on,lead:[15,30,60].includes(+s.lead)?+s.lead:30,filter:s.filter==='ALL'?'ALL':'HIGH'};}
+  catch(e){return {on:false,lead:30,filter:'HIGH'};}
+}
+function saveNewsReminderSettings(){
+  const s={on:document.getElementById('rem-toggle')?.checked||false,lead:+(document.getElementById('rem-lead')?.value||30),filter:document.getElementById('rem-filter')?.value||'HIGH'};
+  try{localStorage.setItem(REM_KEY,JSON.stringify(s));}catch(e){}
+  updNewsReminderState();
+  if(s.on) checkNewsReminders();
+}
+function initNewsReminders(){
+  const s=newsReminderSettings();
+  const t=document.getElementById('rem-toggle'); if(t) t.checked=s.on;
+  const l=document.getElementById('rem-lead'); if(l) l.value=String(s.lead);
+  const f=document.getElementById('rem-filter'); if(f) f.value=s.filter;
+  updNewsReminderState();
+}
+function updNewsReminderState(){
+  const st=document.getElementById('rem-state'); if(!st) return;
+  const s=newsReminderSettings();
+  const btn=document.getElementById('rem-allow');
+  if(!s.on){ st.textContent='Reminders off — turn them on to be reminded before events.'; if(btn) btn.style.display='none'; return; }
+  if(!('Notification' in window)){ st.textContent='Browser notifications not supported on this device — in-app reminders still work while the journal is open.'; if(btn) btn.style.display='none'; return; }
+  if(Notification.permission==='granted'){ st.textContent='Browser notifications on — you will also get a system notification.'; if(btn) btn.style.display='none'; }
+  else if(Notification.permission==='denied'){ st.textContent='Browser notifications blocked in this browser — in-app reminders still work while the journal is open.'; if(btn) btn.style.display='none'; }
+  else { st.textContent='Allow browser notifications for a system alert too — in-app reminders work either way.'; if(btn) btn.style.display=''; }
+}
+function toggleNewsReminders(on){
+  saveNewsReminderSettings();
+  if(on && 'Notification' in window && Notification.permission==='default'){
+    try{ Notification.requestPermission().then(()=>updNewsReminderState()).catch(()=>updNewsReminderState()); }catch(e){ updNewsReminderState(); }
+  }
+}
+function askNewsNotificationPermission(){
+  if(!('Notification' in window)) return;
+  try{ Notification.requestPermission().then(()=>updNewsReminderState()).catch(()=>updNewsReminderState()); }catch(e){ updNewsReminderState(); }
+}
+function newsNotifiedIds(){
+  try{const o=JSON.parse(localStorage.getItem(REM_SEEN_KEY)||'{}');return o&&typeof o==='object'?o:{};}catch(e){return {};}
+}
+function newsHasNotified(id){ return !!newsNotifiedIds()[id]; }
+function newsMarkNotified(id){
+  try{
+    const o=newsNotifiedIds(); o[id]=Date.now();
+    const cut=Date.now()-7*24*60*60*1000; // prune entries older than 7 days
+    Object.keys(o).forEach(k=>{ if(o[k]<cut) delete o[k]; });
+    localStorage.setItem(REM_SEEN_KEY,JSON.stringify(o));
+  }catch(e){}
+}
+function newsFireReminder(n,mins){
+  const msg=n.event+' starts in '+mins+' minute'+(mins===1?'':'s')+(n.currency?' ('+n.currency+')':'');
+  toast('🔔 '+msg,'remind');
+  const b=document.getElementById('rem-banner'), t=document.getElementById('rem-banner-text');
+  if(b&&t){ t.textContent='🔔 '+msg; b.classList.add('show'); }
+  if('Notification' in window && Notification.permission==='granted'){
+    try{ new Notification('FzTrade — '+n.event,{body:msg}); }catch(e){}
+  }
+}
+function hideNewsBanner(){ const b=document.getElementById('rem-banner'); if(b) b.classList.remove('show'); }
+function checkNewsReminders(){
+  const s=newsReminderSettings(); if(!s.on) return;
+  const leadMs=s.lead*60000, now=new Date();
+  news.forEach(n=>{
+    if(!n||!n.id||!n.date||!n.time) return;
+    if(s.filter!=='ALL'&&n.impact!=='HIGH') return;
+    const ms=newsEventDt(n)-now;
+    if(ms<=0||ms>leadMs) return; // past events never notify
+    if(newsHasNotified(n.id)) return;
+    newsMarkNotified(n.id);
+    newsFireReminder(n,Math.max(1,Math.round(ms/60000)));
+  });
 }
 
 // ══════════════════════════════════════════════════════════════
@@ -3628,7 +3749,7 @@ function sv(n){
   closeSB();
   if(n==='dashboard') setTimeout(renderEquityCurve,80);
   if(n==='analysis') setTimeout(renderAnalysis,80);
-  if(n==='replay') setTimeout(()=>{initRpDate();renderReplay(); if(!rpActive&&!rpCandles.length) startReplay();},80);
+  if(n==='replay') setTimeout(()=>{initRpDate();renderReplay(); if(!rpActive&&!rpCandles.length&&!rpLoading) startReplay();},80);
   if(n==='sessions'){updSess();renderNews();}
   if(n==='notebook') renderNotes();
   if(n==='report'){renderReports();loadReportDay();}
@@ -3652,9 +3773,19 @@ function closeSB(){document.getElementById('sidebar').classList.remove('open');d
 const RP_INSTRUMENTS=[
   {label:'Gold',yahoo:'GC=F'},{label:'Bitcoin',yahoo:'BTC-USD'},{label:'Nasdaq',yahoo:'^IXIC'}
 ];
-let rpLabel='Gold', rpCandles=[], rpPos=-1, rpStartIdx=0, rpCtxStart=0, rpActive=false, rpTimer=null, rpSide='Long', rpDateSet=false, rpRunId=0;
+let rpLabel='Gold', rpCandles=[], rpPos=-1, rpStartIdx=0, rpCtxStart=0, rpActive=false, rpTimer=null, rpSide='Long', rpDateSet=false, rpRunId=0, rpLoading=false;
 function rpYahooSym(){const f=RP_INSTRUMENTS.find(x=>x.label===rpLabel);return f?f.yahoo:'GC=F';}
-function rpFetchTimeout(url,ms){return Promise.race([fetch(url),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout after '+(ms/1000)+'s')),ms))]);}
+function rpYahooRange(){
+  // Fetch from ~30 days before the chosen start date (the 20 context
+  // candles) up to today — a smaller request than the old fixed 2y range,
+  // so the proxy has less data to move. Never widened beyond this.
+  const dv=document.getElementById('rp-start-date')&&document.getElementById('rp-start-date').value;
+  let start=dv?new Date(dv+'T00:00:00'):new Date();
+  if(isNaN(start)) start=new Date();
+  if(!dv) start.setDate(start.getDate()-90);
+  start.setDate(start.getDate()-30);
+  return 'period1='+Math.floor(start.getTime()/1000)+'&period2='+Math.floor(Date.now()/1000)+'&interval=1d';
+}
 function rpParseYahoo(j){
   const res=j&&j.chart&&j.chart.result&&j.chart.result[0]; if(!res) return null;
   const ts=res.timestamp||[], q=(res.indicators&&res.indicators.quote&&res.indicators.quote[0])||{};
@@ -3674,29 +3805,55 @@ function rpShortErr(e){
   return m;
 }
 async function rpLoadCandles(){
-  // Route order, tested live with curl on 8 Dec 2026 (browser-like headers):
-  // direct Yahoo is fast (0.8s, 492 candles) but sends no CORS header, so a
-  // browser blocks it; query2 is the same data on the twin host; allorigins
-  // /raw works but is slow (~15s, hence the 30s timeout) and /get is flaky
-  // (HTTP 500 once, then 200). Dead ends, NOT used: codetabs (HTTP 521),
-  // Stooq (JS bot-check wall, fetch cannot pass it), corsproxy.io (needs a
-  // key), api.cors.lol (rate-limited). No route needs a key or a login.
-  const yahooUrl='https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(rpYahooSym())+'?range=2y&interval=1d';
-  const attempts=[
-    {name:'Yahoo direct',run:async()=>{const r=await rpFetchTimeout(yahooUrl,10000); if(!r.ok) throw new Error('HTTP '+r.status); return rpParseYahoo(await r.json());}},
-    {name:'Yahoo direct (query2)',run:async()=>{const r=await rpFetchTimeout(yahooUrl.replace('query1.','query2.'),10000); if(!r.ok) throw new Error('HTTP '+r.status); return rpParseYahoo(await r.json());}},
-    {name:'allorigins /raw',run:async()=>{const r=await rpFetchTimeout('https://api.allorigins.win/raw?url='+encodeURIComponent(yahooUrl),30000); if(!r.ok) throw new Error('HTTP '+r.status); return rpParseYahoo(await r.json());}},
-    {name:'allorigins /get',run:async()=>{const r=await rpFetchTimeout('https://api.allorigins.win/get?url='+encodeURIComponent(yahooUrl),20000); if(!r.ok) throw new Error('HTTP '+r.status); const j=await r.json(); if(!j||typeof j.contents!=='string') throw new Error('bad proxy reply'); return rpParseYahoo(JSON.parse(j.contents));}}
+  // All four routes race in PARALLEL. The 8 Dec build tried them one by one
+  // (up to ~70s of silent "Loading…"), and its timeout only covered
+  // fetch() — a stalled body read (r.json()) could hang forever, which is
+  // what Faz saw on 9 Dec: "Loading Gold history…" stuck, no error.
+  // First route with >=10 usable candles wins; losers are aborted. One hard
+  // overall timeout (~25s): after it, the detailed per-route error state
+  // shows — never an endless "Loading…". No route needs a key or a login;
+  // no candles are ever invented.
+  const yahooUrl='https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(rpYahooSym())+'?'+rpYahooRange();
+  const routes=[
+    {name:'Yahoo direct',url:yahooUrl,parse:async r=>rpParseYahoo(await r.json())},
+    {name:'Yahoo direct (query2)',url:yahooUrl.replace('query1.','query2.'),parse:async r=>rpParseYahoo(await r.json())},
+    {name:'allorigins /raw',url:'https://api.allorigins.win/raw?url='+encodeURIComponent(yahooUrl),parse:async r=>rpParseYahoo(await r.json())},
+    {name:'allorigins /get',url:'https://api.allorigins.win/get?url='+encodeURIComponent(yahooUrl),parse:async r=>{const j=await r.json(); if(!j||typeof j.contents!=='string') throw new Error('bad proxy reply'); return rpParseYahoo(JSON.parse(j.contents));}}
   ];
-  rpLastErrors=[];
-  for(const a of attempts){
-    try{
-      const c=await a.run();
-      if(c&&c.length>=10) return c;
-      rpLastErrors.push({route:a.name,reason:'too few candles ('+(c?c.length:0)+')'});
-    }catch(e){ rpLastErrors.push({route:a.name,reason:rpShortErr(e)}); }
-  }
-  const err=new Error('Could not load price data'); err.details=rpLastErrors; throw err;
+  const OVERALL_MS=25000;
+  const ctrls=routes.map(()=>new AbortController());
+  const errors=[];
+  let settled=0, finished=false;
+  const out=await new Promise(resolve=>{
+    const timer=setTimeout(()=>{
+      if(finished) return; finished=true;
+      ctrls.forEach(c=>{try{c.abort();}catch(e){}});
+      routes.forEach(rt=>{ if(!errors.some(e=>e.route===rt.name)) errors.push({route:rt.name,reason:'timed out after 25s'}); });
+      resolve({errors});
+    },OVERALL_MS);
+    routes.forEach((rt,i)=>{
+      fetch(rt.url,{signal:ctrls[i].signal}).then(async r=>{
+        if(!r.ok) throw new Error('HTTP '+r.status);
+        return rt.parse(r);
+      }).then(c=>{
+        if(finished) return;
+        if(c&&c.length>=10){
+          finished=true; clearTimeout(timer);
+          ctrls.forEach((cc,j)=>{ if(j!==i){ try{cc.abort();}catch(e){} } });
+          resolve({candles:c});
+        } else {
+          errors.push({route:rt.name,reason:'too few candles ('+(c?c.length:0)+')'});
+          if(++settled===routes.length){ finished=true; clearTimeout(timer); resolve({errors}); }
+        }
+      }).catch(e=>{
+        if(finished) return;
+        errors.push({route:rt.name,reason:(e&&e.name==='AbortError')?'timed out':rpShortErr(e)});
+        if(++settled===routes.length){ finished=true; clearTimeout(timer); resolve({errors}); }
+      });
+    });
+  });
+  if(out.candles) return out.candles;
+  const err=new Error('Could not load price data'); err.details=out.errors||[]; throw err;
 }
 function rpFmt(v){return grp(String(Math.round(v*10000)/10000));}
 function rpSetStatus(t){const e=document.getElementById('rp-status'); if(e) e.textContent=t;}
@@ -3767,11 +3924,13 @@ async function startReplay(){
   const myRun=++rpRunId;
   const dv=document.getElementById('rp-start-date').value;
   rpStopPlay();
-  rpSetStatus('Loading '+rpLabel+' history…');
+  rpLoading=true;
+  rpSetStatus('Loading '+rpLabel+' history… trying Yahoo and allorigins in parallel.');
   let all;
   try{ all=await rpLoadCandles(); }
   catch(e){
     if(myRun!==rpRunId) return;
+    rpLoading=false;
     rpCandles=[]; rpPos=-1; rpActive=false; rpDrawChart(); rpUpdateInfo(); rpSetButtons(false);
     rpSetErrorStatus(e); return;
   }
@@ -3779,8 +3938,9 @@ async function startReplay(){
   let startIdx=0;
   if(dv){ startIdx=all.findIndex(function(c){return c.date>=dv;}); if(startIdx<0) startIdx=all.length-1; }
   else { startIdx=Math.max(0,all.length-61); }
-  if(all.length-startIdx<5){ rpSetStatus('Not enough history after that date — pick an earlier start date.'); return; }
+  if(all.length-startIdx<5){ rpLoading=false; rpSetStatus('Not enough history after that date — pick an earlier start date.'); return; }
   rpCandles=all; rpStartIdx=startIdx; rpCtxStart=Math.max(0,startIdx-20); rpPos=startIdx; rpActive=true;
+  rpLoading=false;
   rpDrawChart(); rpUpdateInfo(); renderReplay();
   rpSetButtons(true);
   rpSetStatus('Replaying '+rpLabel+' from '+all[startIdx].date+' — the future is hidden. Reveal bars one at a time or press Play.');
