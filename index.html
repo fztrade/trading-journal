@@ -323,9 +323,6 @@
   .sb-foot{flex-shrink:0;}
   .sb-word{font-family:var(--logo);font-weight:900;font-style:italic;letter-spacing:-0.5px;font-size:26px;color:var(--text);line-height:1;}
   .sb-word b{color:var(--accent);}
-  /* Dashboard Local Time clock: gold in dark theme (default), black in light theme only. */
-  #dash-local-time{color:var(--gold);}
-  [data-theme="light"] #dash-local-time{color:#000;}
   .nav-sec{padding:14px 20px 5px;font-size:12px;font-weight:700;color:var(--text3);letter-spacing:0.12em;text-transform:uppercase;}
   .nav-item{display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:10px;color:var(--text2);font-size:14px;font-weight:500;cursor:pointer;transition:all 0.15s;margin:2px 8px;border:1px solid transparent;}
   .nav-item:hover{background:var(--bg3);color:var(--text);}
@@ -1091,10 +1088,28 @@ try{var __t=localStorage.getItem('tl_theme');if(__t!=='light'&&__t!=='dark'){__t
         <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end;">
           <!-- Session pill badges -->
           <div id="dash-sessions" style="display:flex;gap:6px;align-items:center;"></div>
-          <!-- Local Clock -->
-          <div style="text-align:right;">
-            <div id="dash-local-time" style="font-size:22px;font-weight:700;letter-spacing:0.02em;line-height:1;">--:--:--</div>
-            <div id="dash-tz-label" style="font-size:12px;color:var(--text3);letter-spacing:0.08em;text-transform:uppercase;margin-top:2px;">Local Time</div>
+          <!-- Four-zone clock row (moved from Sessions & News) -->
+          <div class="clock-row" style="margin-bottom:0;">
+            <div>
+              <div style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:4px;font-weight:700;">UTC Time</div>
+              <div class="tm" id="clk-utc">--:--:--</div>
+            </div>
+            <div style="width:1px;height:36px;background:var(--border)"></div>
+            <div>
+              <div style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:4px;font-weight:700;">London</div>
+              <div class="tm" id="clk-lon">--:--:--</div>
+            </div>
+            <div style="width:1px;height:36px;background:var(--border)"></div>
+            <div>
+              <div style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:4px;font-weight:700;">New York</div>
+              <div class="tm" id="clk-ny">--:--:--</div>
+            </div>
+            <div style="width:1px;height:36px;background:var(--border)"></div>
+            <div>
+              <div style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:4px;font-weight:700;">Local Time</div>
+              <div class="tm" id="clk-loc">--:--:--</div>
+            </div>
+            <div style="margin-left:auto;font-size:12px;color:var(--green);font-weight:500;" id="clk-overlap"></div>
           </div>
           <button class="btn ba" onclick="openModal()">＋ Add Trade</button>
         </div>
@@ -1351,29 +1366,6 @@ try{var __t=localStorage.getItem('tl_theme');if(__t!=='light'&&__t!=='dark'){__t
           <div class="sess-status closed" id="ss-ny">CLOSED</div>
           <div class="sess-bar" id="sb-ny"></div>
         </div>
-      </div>
-      <div class="clock-row">
-        <div>
-          <div style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:4px;">UTC Time</div>
-          <div class="tm" id="clk-utc">--:--:--</div>
-        </div>
-        <div style="width:1px;height:36px;background:var(--border)"></div>
-        <div>
-          <div style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:4px;">London</div>
-          <div class="tm" id="clk-lon">--:--:--</div>
-        </div>
-        <div style="width:1px;height:36px;background:var(--border)"></div>
-        <div>
-          <div style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:4px;">New York</div>
-          <div class="tm" id="clk-ny">--:--:--</div>
-        </div>
-        <div style="width:1px;height:36px;background:var(--border)"></div>
-        <div>
-          <div style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:4px;">Local Time</div>
-          <div class="tm" id="clk-loc">--:--:--</div>
-          <div id="clk-loc-tz" style="font-size:12px;color:var(--text3);margin-top:4px;">Local Time</div>
-        </div>
-        <div style="margin-left:auto;font-size:12px;color:var(--green);font-weight:500;" id="clk-overlap"></div>
       </div>
       <div class="news-watch" id="news-watch"></div>
       <div class="news-day-pills" id="news-day-pills">
@@ -2897,7 +2889,6 @@ function fmtPrice(v){const p=String(v).split('.');p[0]=grp(p[0]);return '$'+p.jo
 function isoDate(y,m,d){return y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');}
 function fmtDateObj(d){return isoDate(d.getFullYear(),d.getMonth(),d.getDate());}
 function localTodayStr(){return fmtDateObj(new Date());}
-function localTzLabel(){const off=-new Date().getTimezoneOffset();const s=off>=0?'+':'-';const a=Math.abs(off);const hh=Math.floor(a/60),mm=a%60;return 'Local Time (GMT'+s+hh+(mm?':'+String(mm).padStart(2,'0'):'')+')';}
 function fmtShortDate(ds){if(!ds)return '';const p=ds.split('-');const MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];return (+p[2])+' '+MO[+p[1]-1]+' '+p[0];}
 function fmtCustomLabel(){if(!customRange)return 'Custom';const s=customRange.start,e=customRange.end;const sp=s.split('-'),ep=e.split('-');if(s===e)return 'Custom · '+fmtShortDate(s);if(sp[0]===ep[0]&&sp[1]===ep[1])return 'Custom · '+sp[2].replace(/^0/,'')+'–'+ep[2].replace(/^0/,'')+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+sp[1]-1]+' '+sp[0];if(sp[0]===ep[0])return 'Custom · '+fmtShortDate(s).replace(' '+sp[0],'')+' – '+fmtShortDate(e);return 'Custom · '+fmtShortDate(s)+' – '+fmtShortDate(e);}
 function rangeBounds(range,now){
@@ -3400,8 +3391,6 @@ function renderAnalysis(){
 // ══════════════════════════════════════════════════════════════
 // SESSIONS CLOCK & PILLS
 // ══════════════════════════════════════════════════════════════
-function fmtLocalTime(d){const p=v=>String(v).padStart(2,'0');return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;}
-
 function startClock(){
   function tick(){
     const n=new Date();
@@ -3412,12 +3401,6 @@ function startClock(){
     el('clk-ny',tzTime('America/New_York'));
     const cl=document.getElementById('clk-loc');
     if(cl) cl.textContent=n.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'});
-    const ds=document.getElementById('dash-local-time');
-    if(ds) ds.textContent=fmtLocalTime(n);
-    const tz=document.getElementById('dash-tz-label');
-    if(tz) tz.textContent=localTzLabel();
-    const ltz=document.getElementById('clk-loc-tz');
-    if(ltz) ltz.textContent=localTzLabel();
   }
   tick(); setInterval(tick,1000);
 }
