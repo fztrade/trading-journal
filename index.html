@@ -2891,7 +2891,12 @@ function renderNotes(){
 // ══════════════════════════════════════════════════════════════
 // RENDER ALL
 // ══════════════════════════════════════════════════════════════
-function renderAll(){syncRangeUI();renderStats();renderTrades();renderDashCal();renderWeekly();renderNotes();renderReports();updSettingsCounts();}
+// renderAll also re-renders the Replay panel: listeners, import and
+// Clear All replace the `trades` array without going through the Replay
+// view, so the panel must always agree with `trades` — a stale panel
+// (0 open shown while an open simulated trade exists in memory) is what
+// wedged the "Open simulated trade" button on the live re-check.
+function renderAll(){syncRangeUI();renderStats();renderTrades();renderDashCal();renderWeekly();renderNotes();renderReports();updSettingsCounts();renderReplay();}
 function fmt(v,sign=false){const a=Math.abs(v).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',');if(sign)return(v>=0?'+$':'-$')+a;return(v>=0?'$':'-$')+a;}
 function grp(s){return String(s).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
 function fmtPrice(v){const p=String(v).split('.');p[0]=grp(p[0]);return '$'+p.join('.');}
@@ -3906,8 +3911,8 @@ function rpShortErr(e){
 async function rpLoadCandles(){
   // One automatic retry of the whole race: if every route fails (Yahoo
   // rate-limits after successive fetches), try once more after a short
-  // pause. Each attempt keeps its own 25s cap, so the worst case is
-  // ~52s; the per-route reasons from the last attempt still show.
+  // pause. Each attempt keeps its own 40s cap, so the worst case is
+  // ~82s; the per-route reasons from the last attempt still show.
   for(let attempt=0;attempt<2;attempt++){
     const out=await rpRaceOnce();
     if(out.candles) return out.candles;
@@ -3921,8 +3926,10 @@ async function rpLoadCandles(){
 // fetch() — a stalled body read (r.json()) could hang forever, which is
 // what Faz saw on 9 Dec: "Loading Gold history…" stuck, no error.
 // First route with >=10 usable candles wins; losers are aborted. One hard
-// overall timeout (~25s): after it, the detailed per-route error state
-// shows — never an endless "Loading…". No route needs a key or a login;
+// overall timeout (~40s — a slow allorigins response needs the room on
+// the FIRST attempt, or the load only ever succeeds on the retry):
+// after it, the detailed per-route error state shows — never an endless
+// "Loading…". No route needs a key or a login;
 // no candles are ever invented.
 async function rpRaceOnce(){
   const yahooUrl='https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(rpYahooSym())+'?'+rpYahooRange();
@@ -3932,7 +3939,7 @@ async function rpRaceOnce(){
     {name:'allorigins /raw',url:'https://api.allorigins.win/raw?url='+encodeURIComponent(yahooUrl),parse:async r=>rpParseYahoo(await r.json())},
     {name:'allorigins /get',url:'https://api.allorigins.win/get?url='+encodeURIComponent(yahooUrl),parse:async r=>{const j=await r.json(); if(!j||typeof j.contents!=='string') throw new Error('bad proxy reply'); return rpParseYahoo(JSON.parse(j.contents));}}
   ];
-  const OVERALL_MS=25000;
+  const OVERALL_MS=40000;
   const ctrls=routes.map(()=>new AbortController());
   const errors=[];
   let settled=0, finished=false;
@@ -3940,7 +3947,7 @@ async function rpRaceOnce(){
     const timer=setTimeout(()=>{
       if(finished) return; finished=true;
       ctrls.forEach(c=>{try{c.abort();}catch(e){}});
-      routes.forEach(rt=>{ if(!errors.some(e=>e.route===rt.name)) errors.push({route:rt.name,reason:'timed out after 25s'}); });
+      routes.forEach(rt=>{ if(!errors.some(e=>e.route===rt.name)) errors.push({route:rt.name,reason:'timed out after 40s'}); });
       resolve({errors});
     },OVERALL_MS);
     routes.forEach((rt,i)=>{
@@ -4036,7 +4043,7 @@ async function startReplay(){
   const dv=document.getElementById('rp-start-date').value;
   rpStopPlay();
   rpLoading=true;
-  rpSetStatus('Loading '+rpLabel+' history… trying Yahoo and allorigins in parallel.');
+  rpSetStatus('Loading '+rpLabel+' history… trying Yahoo and allorigins in parallel. This can take up to about a minute on a slow connection — still trying.');
   let all;
   try{ all=await rpLoadCandles(); }
   catch(e){
@@ -4103,7 +4110,19 @@ async function openRpTrade(){
   const risk=calcTradeRisk({entry:entry,stop:stop,qty:qty,pointValue:1});
   const t={id:Date.now().toString(),symbol:rpLabel,date:c.date,side:rpSide,session:'',entry:entry,exit:null,qty:qty,stop:stop,tp:tp,pointValue:1,fees:0,risk:risk,r:null,pnl:null,strategy:'Replay',discipline:'',emotion:'',notes:'',mode:'replay'};
   trades.push(t); trades.sort(function(a,b){return new Date(b.date)-new Date(a.date);});
-  await saveCollection('trades',trades); renderAll(); renderReplay();
+  await saveCollection('trades',trades);
+  // A failed render must never leave a trade in memory that the UI never
+  // showed: the open-trade guard would then block every later open
+  // ("Close your open simulated trade first") with no visible trade to
+  // close — the wedge seen on the live re-check. Roll the push back
+  // (memory + cloud) and report the failure instead.
+  try{ renderAll(); renderReplay(); }
+  catch(err){
+    trades=trades.filter(function(x){return x.id!==t.id;});
+    try{ await saveCollection('trades',trades); renderAll(); renderReplay(); }catch(e2){}
+    toast('Could not open simulated trade — '+(err&&err.message?err.message:err),'error');
+    return;
+  }
   toast('Simulated '+rpSide+' opened at '+rpFmt(entry),'success');
 }
 async function closeRpTrade(id){
@@ -4112,13 +4131,18 @@ async function closeRpTrade(id){
   t.exit=c.c;
   t.pnl=calcTradePnl({side:t.side,entry:t.entry,exit:t.exit,qty:t.qty,pointValue:t.pointValue||1,fees:t.fees||0});
   if(t.risk!=null&&t.risk>0) t.r=round2(t.pnl/t.risk);
-  await saveCollection('trades',trades); renderAll(); renderReplay();
+  await saveCollection('trades',trades);
+  // The close is already saved; a failed render must not pretend it did
+  // not happen — report it and let the next render heal the panel.
+  try{ renderAll(); renderReplay(); }
+  catch(err){ toast('Simulated trade closed, but the display could not update — '+(err&&err.message?err.message:err),'error'); return; }
   toast('Simulated trade closed at '+rpFmt(c.c)+' — P&L '+fmt(t.pnl,true),'success');
 }
 async function delRpTrade(id){
   if(!confirm('Delete this simulated trade?')) return;
   trades=trades.filter(function(x){return x.id!==id;});
-  await saveCollection('trades',trades); renderAll(); renderReplay();
+  await saveCollection('trades',trades);
+  try{ renderAll(); renderReplay(); }catch(err){ toast('Trade deleted, but the display could not update — '+(err&&err.message?err.message:err),'error'); }
 }
 function renderReplay(){
   const sum=document.getElementById('rp-summary'); if(!sum) return;
